@@ -64,7 +64,7 @@ export default function OrderPage() {
 
   return (
     <PickerLayout
-      title="Order something"
+      title="Order"
       subtitle="Tell us your budget and mood — we’ll pick the food and point you to where to order it."
       filters={<OrderFiltersPanel />}
       filterCount={countActiveOrderFilters(filters)}
@@ -84,7 +84,7 @@ export default function OrderPage() {
             position={picker.position}
             spinning={spinning}
             winnerId={picker.winner?.id}
-            onSpin={() => void picker.spin()}
+            onSpin={(direction) => void picker.spin(direction)}
             announcement={picker.announcement}
           />
           <Button size="xl" className="w-full max-w-[26rem]" onClick={() => void picker.spin()} disabled={spinning || items.length === 0}>

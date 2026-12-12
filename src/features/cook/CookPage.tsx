@@ -71,7 +71,7 @@ export default function CookPage() {
 
   return (
     <PickerLayout
-      title="Cook something"
+      title="Cook"
       subtitle="Set the mood, spin the wheel, get a dish — with sides that go with it."
       filters={<CookFiltersPanel />}
       filterCount={countActiveCookFilters(filters)}
@@ -107,7 +107,7 @@ export default function CookPage() {
             position={picker.position}
             spinning={spinning}
             winnerId={picker.winner?.id}
-            onSpin={() => void picker.spin()}
+            onSpin={(direction) => void picker.spin(direction)}
             announcement={picker.announcement}
           />
           <Button size="xl" className="w-full max-w-[26rem]" onClick={() => void picker.spin()} disabled={spinning || items.length === 0}>

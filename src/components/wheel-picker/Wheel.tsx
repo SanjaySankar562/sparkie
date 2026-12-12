@@ -16,7 +16,8 @@ interface WheelProps {
   position: MotionValue<number>;
   spinning: boolean;
   winnerId?: string | null;
-  onSpin: () => void;
+  /** Called after a push: 1 if the drum was pushed up, -1 if down. */
+  onSpin: (direction: 1 | -1) => void;
   /** Accessible name, e.g. "Dish wheel". */
   label: string;
   /** Read out by screen readers (spin started, result). */
@@ -53,7 +54,7 @@ export function Wheel({ segments, position, spinning, winnerId, onSpin, label, a
     const d = drag.current;
     drag.current = null;
     if (!d) return;
-    if (d.moved > ROW / 2) onSpin();
+    if (d.moved > ROW / 2) onSpin(position.get() >= d.startPos ? 1 : -1); // keep rolling the way it was pushed
     else animate(position, Math.round(position.get()), { duration: 0.2, ease: 'easeOut' }); // settle on a row
   };
 

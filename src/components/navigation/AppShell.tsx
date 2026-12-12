@@ -20,9 +20,9 @@ interface NavItem {
 }
 
 const NAV: NavItem[] = [
-  { to: '/cook', label: 'Cook something', short: 'Cook', icon: ChefHat },
-  { to: '/order', label: 'Order something', short: 'Order', icon: ShoppingBag },
-  { to: '/watch', label: 'Watch something', short: 'Watch', icon: Clapperboard },
+  { to: '/cook', label: 'Cook', short: 'Cook', icon: ChefHat },
+  { to: '/order', label: 'Order', short: 'Order', icon: ShoppingBag },
+  { to: '/watch', label: 'Watch', short: 'Watch', icon: Clapperboard },
   { to: '/you', label: 'You', short: 'You', icon: UserRound },
 ];
 

@@ -76,6 +76,22 @@ describe('targetPosition / segmentAtCenter', () => {
       }
     }
   });
+
+  it('rolls the other way when the drum was pushed down', () => {
+    for (let count = 1; count <= MAX_SEGMENTS; count++) {
+      for (let index = 0; index < count; index++) {
+        for (const current of [0, 17, 3.4, -6.6]) {
+          for (const travel of [0, 40]) {
+            const pos = targetPosition(current, index, count, travel, -1);
+            expect(Number.isInteger(pos)).toBe(true);
+            expect(pos).toBeLessThanOrEqual(current - travel);
+            expect(pos).toBeGreaterThan(current - travel - count - 1);
+            expect(segmentAtCenter(pos, count)).toBe(index);
+          }
+        }
+      }
+    }
+  });
 });
 
 describe('weighted picks', () => {

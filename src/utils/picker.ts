@@ -59,11 +59,17 @@ export function withWinner<T extends Identified>(segments: readonly T[], winner:
 
 /**
  * The drum's position is counted in rows and repeats the segments in a loop. This is the
- * whole-row position, at least `minTravel` rows ahead, that puts segment `index` in the centre.
+ * whole-row position, at least `minTravel` rows away in `direction` (1 rolls the rows up, -1 down),
+ * that puts segment `index` in the centre.
  */
-export function targetPosition(current: number, index: number, count: number, minTravel: number): number {
+export function targetPosition(current: number, index: number, count: number, minTravel: number, direction: 1 | -1 = 1): number {
+  const mod = (n: number) => ((n % count) + count) % count;
+  if (direction === -1) {
+    const start = Math.floor(current - minTravel);
+    return start - mod(start - index);
+  }
   const start = Math.ceil(current + minTravel);
-  return start + ((((index - start) % count) + count) % count);
+  return start + mod(index - start);
 }
 
 /** Which segment sits in the centre of the drum at a given position. */

@@ -51,7 +51,7 @@ export function useWheelPicker<T extends WheelItem>(pool: readonly T[], { recent
   const spinning = useRef(false);
   const latest = useRef({ recentIds, allowRepeats, onPicked, items, signature, sound, weight });
   latest.current = { recentIds, allowRepeats, onPicked, items, signature, sound, weight };
-  // The pool the drawn segments came from; null after a spin over a custom pool.
+  // The pool the drawn segments came from.
   const drawnFrom = useRef<string | null>(signature);
 
   // Redraw when the eligible pool changes (filters edited), unless mid-spin.
@@ -64,19 +64,19 @@ export function useWheelPicker<T extends WheelItem>(pool: readonly T[], { recent
   useEffect(() => () => controls.current?.stop(), []);
 
   const spin = useCallback(
-    async (poolOverride?: readonly T[]): Promise<T | null> => {
+    /** `direction`: 1 rolls the rows up (the default), -1 down, to follow a push on the drum. */
+    async (direction: 1 | -1 = 1): Promise<T | null> => {
       if (spinning.current) return null;
-      const from = poolOverride ? uniqueById(poolOverride) : latest.current.items;
+      const from = latest.current.items;
       const pick = pickWinner(from, { recentIds: latest.current.recentIds, allowRepeats: latest.current.allowRepeats, weight: latest.current.weight });
       if (!pick) {
         setAnnouncement('Nothing to pick from. Try changing your filters.');
         return null;
       }
       spinning.current = true;
-      // Filters changed during the last spin, or that spin used a custom pool: draw afresh.
-      const redraw = poolOverride !== undefined || drawnFrom.current !== latest.current.signature;
-      const base = redraw ? buildSegments(from) : segments;
-      drawnFrom.current = poolOverride ? null : latest.current.signature;
+      // Filters changed during the last spin: draw afresh.
+      const base = drawnFrom.current !== latest.current.signature ? buildSegments(from) : segments;
+      drawnFrom.current = latest.current.signature;
       const segs = withWinner(base, pick);
       setSegments(segs);
       setWinner(null);
@@ -84,7 +84,7 @@ export function useWheelPicker<T extends WheelItem>(pool: readonly T[], { recent
       setAnnouncement('Spinning…');
 
       const index = segs.findIndex((s) => s.id === pick.id);
-      const target = targetPosition(position.get(), index, segs.length, reduceMotion ? 0 : SPIN_ROWS);
+      const target = targetPosition(position.get(), index, segs.length, reduceMotion ? 0 : SPIN_ROWS, direction);
       // Sound: a whoosh to start, then a tick every time a new row reaches the centre.
       let row = Math.round(position.get());
       const stopTicks = latest.current.sound

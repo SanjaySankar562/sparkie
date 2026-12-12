@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { motionValue } from 'motion/react';
 import { segmentAtCenter } from '@/utils/picker';
 import { Wheel } from './Wheel';
 import { useWheelPicker, type WheelItem } from './useWheelPicker';
@@ -34,7 +35,7 @@ function Harness({ pool, onPicked }: { pool: WheelItem[]; onPicked: (w: WheelIte
         position={picker.position}
         spinning={picker.phase === 'spinning'}
         winnerId={picker.winner?.id}
-        onSpin={() => void picker.spin()}
+        onSpin={(direction) => void picker.spin(direction)}
         announcement={picker.announcement}
       />
       <button type="button" onClick={() => void picker.spin()} disabled={picker.phase === 'spinning' || picker.poolSize === 0}>
@@ -80,6 +81,19 @@ describe('Wheel', () => {
     fireEvent.pointerMove(drum(), { clientY: 120, pointerId: 1 });
     fireEvent.pointerUp(drum(), { clientY: 120, pointerId: 1 });
     await waitFor(() => expect(onPicked).toHaveBeenCalledTimes(1), { timeout: 3000 });
+  });
+
+  it('reports which way the drum was pushed, so the spin keeps going that way', () => {
+    const onSpin = vi.fn();
+    render(<Wheel label="Test wheel" segments={POOL.slice(0, 3)} position={motionValue(0)} spinning={false} onSpin={onSpin} />);
+    const push = (from: number, to: number) => {
+      fireEvent.pointerDown(drum(), { clientY: from, pointerId: 1 });
+      fireEvent.pointerMove(drum(), { clientY: to, pointerId: 1 });
+      fireEvent.pointerUp(drum(), { clientY: to, pointerId: 1 });
+    };
+    push(200, 120); // finger moves up
+    push(120, 260); // finger moves down
+    expect(onSpin.mock.calls).toEqual([[1], [-1]]);
   });
 
   it('drops options that stopped matching while it was spinning', async () => {

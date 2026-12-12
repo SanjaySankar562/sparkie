@@ -41,9 +41,9 @@ export default defineConfig(({ mode }) => {
           scope: '/',
           categories: ['food', 'entertainment', 'lifestyle'],
           shortcuts: [
-            { name: 'Cook something', url: '/cook' },
-            { name: 'Order something', url: '/order' },
-            { name: 'Watch something', url: '/watch' },
+            { name: 'Cook', url: '/cook' },
+            { name: 'Order', url: '/order' },
+            { name: 'Watch', url: '/watch' },
           ],
         },
         workbox: {

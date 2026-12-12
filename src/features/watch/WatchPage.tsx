@@ -63,7 +63,7 @@ export default function WatchPage() {
 
   return (
     <PickerLayout
-      title="Watch something"
+      title="Watch"
       subtitle="Pick your services and mood — spin for a movie or series that’s actually streaming where you are."
       filters={<WatchFiltersPanel live={live} />}
       filterCount={countActiveWatchFilters(prefs) + (prefs.platforms.length ? 1 : 0)}
@@ -85,7 +85,7 @@ export default function WatchPage() {
             position={picker.position}
             spinning={spinning}
             winnerId={picker.winner?.id}
-            onSpin={() => void picker.spin()}
+            onSpin={(direction) => void picker.spin(direction)}
             announcement={picker.announcement}
             disabled={loading}
           />

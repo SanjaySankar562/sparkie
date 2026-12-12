@@ -2,10 +2,10 @@
 
 Spin a wheel to decide what to **cook**, what to **order** and what to **watch**. A mobile-first, installable web app (PWA) with a small Node API server that keeps every third-party key off the browser.
 
-- **Cook something:** about 100 hand-written recipes, plus dedicated snacks with 12 snack types, side dishes and drinks. Filters for occasion, cuisine (including Tamil, Kerala, Andhra and more), diet, time, difficulty, budget, equipment, spice and style. Quantities scale to the number of people. "Complete your meal" suggests sides with a reason for each and builds one combined ingredient list and cooking schedule. "Use my ingredients" ranks dishes by what you have.
-- **Order something:** a wheel over typical dishes you can order. Set a budget per person or for the whole order. Add-ons come with a combined estimate. Links to Swiggy, Zomato and Google Maps, and optional nearby restaurants with real Google ratings.
+- **Cook:** about 100 hand-written recipes, plus dedicated snacks with 12 snack types, side dishes and drinks. Filters for occasion, cuisine (including Tamil, Kerala, Andhra and more), diet, time, difficulty, budget, equipment, spice and style. Quantities scale to the number of people. "Complete your meal" suggests sides with a reason for each and builds one combined ingredient list and cooking schedule. "Use my ingredients" ranks dishes by what you have.
+- **Order:** a wheel over typical dishes you can order. Set a budget per person or for the whole order. Add-ons come with a combined estimate. Links to Swiggy, Zomato and Google Maps, and optional nearby restaurants with real Google ratings.
 - **Suits the moment:** picks lean towards what fits the time: breakfast dishes in the morning, tea-time snacks in the afternoon, films at the weekend and series late on weeknights (device clock). Nothing is ruled out, and Settings has a switch to turn it off.
-- **Watch something:** movies and series from TMDB, limited to the streaming services you choose in your country (India, US, UK). Filters for type, genre, mood, language, country of origin, year, minimum TMDB rating, runtime and age rating (movies only). Streaming availability is JustWatch data through TMDB. Without TMDB it falls back to a clearly labelled built-in list.
+- **Watch:** movies and series from TMDB, limited to the streaming services you choose in your country (India, US, UK). Filters for type, genre, mood, language, country of origin, year, minimum TMDB rating, runtime and age rating (movies only). Streaming availability is JustWatch data through TMDB. Without TMDB it falls back to a clearly labelled built-in list.
 - **Spin:** the drum rolls for about 6.5 seconds and crawls over the last rows. Spin ticks and a win jingle are made in the browser with Web Audio (turn them off under You → Settings → Sound effects). Confetti flies when a result lands, unless the device asks for reduced motion.
 - **You:** favourites, watchlist, shopping list, kitchen inventory, history, diet and cuisine defaults, "never suggest" exclusions, theme, install, export and reset. Guest mode by default, with optional accounts and sync through Supabase.
 
@@ -107,7 +107,7 @@ Sign-in is an email magic link. Changes are synced 1.5 s after they happen. Befo
 
 ```bash
 npm run typecheck   # tsc -b: app, server and config projects
-npm test            # vitest: 16 files, 144 tests
+npm test            # vitest: 16 files, 146 tests
 ```
 
 The tests cover:
