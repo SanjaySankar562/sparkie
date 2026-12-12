@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { CloudOff, Download, LogOut, Mail, RefreshCw, Share, SquarePlus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { DELIVERY_PLATFORMS, type PlatformId } from '@/services/restaurants/platforms';
@@ -81,7 +82,11 @@ function AccountCard() {
               }
             }}
           >
-            <p className="text-sm text-muted">Optional: sign in to sync favourites, lists and preferences across your devices. Without an account, data stays on this device.</p>
+            <p className="text-sm text-muted">Optional: sign in to sync favourites, lists and preferences across your devices. Without an account, data stays on this device.{' '}
+              <Link to="/privacy" className="underline">
+                How sign-in data is used
+              </Link>
+            </p>
             <label htmlFor="signin-email" className="sr-only">
               Email address
             </label>
@@ -158,7 +163,12 @@ function DataCard() {
   return (
     <Card className="space-y-3 p-5">
       <SectionTitle>Your data</SectionTitle>
-      <p className="text-sm text-muted">Favourites, lists, history and preferences are stored in this browser.</p>
+      <p className="text-sm text-muted">
+        Favourites, lists, history and preferences are stored in this browser.{' '}
+        <Link to="/privacy" className="underline">
+          Privacy
+        </Link>
+      </p>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={exportData}>
           <Download /> Export as JSON

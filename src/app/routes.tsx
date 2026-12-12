@@ -8,6 +8,7 @@ const RecipePage = lazy(() => import('@/features/cook/RecipePage'));
 const OrderPage = lazy(() => import('@/features/order/OrderPage'));
 const WatchPage = lazy(() => import('@/features/watch/WatchPage'));
 const YouPage = lazy(() => import('@/features/preferences/YouPage'));
+const PrivacyPage = lazy(() => import('@/features/privacy/PrivacyPage'));
 
 export const router = createBrowserRouter([
   {
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
       { path: 'order', element: <OrderPage />, errorElement: <RouteError /> },
       { path: 'watch', element: <WatchPage />, errorElement: <RouteError /> },
       { path: 'you', element: <YouPage />, errorElement: <RouteError /> },
+      { path: 'privacy', element: <PrivacyPage />, errorElement: <RouteError /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

@@ -108,7 +108,10 @@ export default function ChatBubble() {
           <div className="space-y-3" aria-live="polite">
             <p className="text-xs text-subtle">
               Chats go to Google Gemini. On Google’s free plan they may be used to improve Google’s products, so don’t share personal details. Suggestions come from Sparkie’s own dishes; check
-              allergens yourself.
+              allergens yourself.{' '}
+              <Link to="/privacy" onClick={() => setOpen(false)} className="underline">
+                Privacy
+              </Link>
             </p>
             {messages.length === 0 && <p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm">Hi! What are you in the mood for? Cooking at home or ordering in?</p>}
             {messages.map((m, i) => (
