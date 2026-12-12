@@ -15,15 +15,14 @@ const ChatBubble = lazy(() => import('@/features/chat/ChatBubble'));
 interface NavItem {
   to: string;
   label: string;
-  short: string;
   icon: LucideIcon;
 }
 
 const NAV: NavItem[] = [
-  { to: '/cook', label: 'Cook', short: 'Cook', icon: ChefHat },
-  { to: '/order', label: 'Order', short: 'Order', icon: ShoppingBag },
-  { to: '/watch', label: 'Watch', short: 'Watch', icon: Clapperboard },
-  { to: '/you', label: 'You', short: 'You', icon: UserRound },
+  { to: '/cook', label: 'Cook', icon: ChefHat },
+  { to: '/order', label: 'Order', icon: ShoppingBag },
+  { to: '/watch', label: 'Watch', icon: Clapperboard },
+  { to: '/you', label: 'You', icon: UserRound },
 ];
 
 function Logo({ className }: { className?: string }) {
@@ -112,7 +111,7 @@ export function AppShell() {
         <header className="pt-safe sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur-md md:hidden">
           <div className="flex h-14 items-center gap-2.5 px-4">
             <Logo className="size-7 rounded-lg" />
-            <span className="font-display text-lg font-bold tracking-tight">{current?.short === 'You' ? 'You' : 'Sparkie'}</span>
+            <span className="font-display text-lg font-bold tracking-tight">{current?.label === 'You' ? 'You' : 'Sparkie'}</span>
             <div className="ml-auto flex items-center">
               {canInstall && (
                 <Button variant="ghost" size="icon" aria-label="Install app" onClick={install}>
@@ -145,7 +144,7 @@ export function AppShell() {
       {/* Mobile bottom navigation */}
       <nav aria-label="Main" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/92 backdrop-blur-md md:hidden">
         <ul className="grid grid-cols-4">
-          {NAV.map(({ to, short, icon: Icon }) => (
+          {NAV.map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <NavLink
                 to={to}
@@ -158,7 +157,7 @@ export function AppShell() {
                     <span className={cn('grid h-7 w-12 place-items-center rounded-full transition-colors', isActive && 'bg-accent-soft')}>
                       <Icon className="size-5" aria-hidden />
                     </span>
-                    {short}
+                    {label}
                   </>
                 )}
               </NavLink>

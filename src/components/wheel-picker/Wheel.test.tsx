@@ -25,8 +25,11 @@ afterAll(() => {
   window.matchMedia = realMatchMedia;
 });
 
+let lastPicker: ReturnType<typeof useWheelPicker<WheelItem>> | null = null;
+
 function Harness({ pool, onPicked }: { pool: WheelItem[]; onPicked: (w: WheelItem) => void }) {
   const picker = useWheelPicker(pool, { recentIds: [], allowRepeats: true, onPicked });
+  lastPicker = picker;
   return (
     <>
       <Wheel
@@ -57,6 +60,12 @@ const VEGAN: WheelItem[] = [
   { id: 'e', label: 'Aloo Gobi' },
 ];
 const drum = () => screen.getByRole('img', { name: /^Test wheel/ });
+// A drag through these screen heights (px), then release.
+const push = (...ys: number[]) => {
+  fireEvent.pointerDown(drum(), { clientY: ys[0], pointerId: 1 });
+  for (const y of ys.slice(1)) fireEvent.pointerMove(drum(), { clientY: y, pointerId: 1 });
+  fireEvent.pointerUp(drum(), { clientY: ys.at(-1), pointerId: 1 });
+};
 
 describe('Wheel', () => {
   it('spins from the keyboard, stops with the winner in the centre row and announces it', async () => {
@@ -77,23 +86,26 @@ describe('Wheel', () => {
   it('spins when the drum is dragged', async () => {
     const onPicked = vi.fn();
     render(<Harness pool={POOL} onPicked={onPicked} />);
-    fireEvent.pointerDown(drum(), { clientY: 200, pointerId: 1 });
-    fireEvent.pointerMove(drum(), { clientY: 120, pointerId: 1 });
-    fireEvent.pointerUp(drum(), { clientY: 120, pointerId: 1 });
+    push(200, 120);
     await waitFor(() => expect(onPicked).toHaveBeenCalledTimes(1), { timeout: 3000 });
   });
 
   it('reports which way the drum was pushed, so the spin keeps going that way', () => {
     const onSpin = vi.fn();
     render(<Wheel label="Test wheel" segments={POOL.slice(0, 3)} position={motionValue(0)} spinning={false} onSpin={onSpin} />);
-    const push = (from: number, to: number) => {
-      fireEvent.pointerDown(drum(), { clientY: from, pointerId: 1 });
-      fireEvent.pointerMove(drum(), { clientY: to, pointerId: 1 });
-      fireEvent.pointerUp(drum(), { clientY: to, pointerId: 1 });
-    };
-    push(200, 120); // finger moves up
-    push(120, 260); // finger moves down
-    expect(onSpin.mock.calls).toEqual([[1], [-1]]);
+    push(200, 120); // up
+    push(120, 260); // down
+    push(100, 160, 120); // down, then a final flick up: the flick wins
+    push(200, 120, 122); // up, then a 2px wobble as the finger lifts: still up
+    expect(onSpin.mock.calls).toEqual([[1], [-1], [1], [1]]);
+  });
+
+  it('lands below where it was let go after a push down', async () => {
+    const onPicked = vi.fn();
+    render(<Harness pool={POOL} onPicked={onPicked} />);
+    push(140, 300); // 160px down: the drum is let go about 3.3 rows below 0
+    await waitFor(() => expect(onPicked).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    expect(lastPicker!.position.get()).toBeLessThanOrEqual(-4);
   });
 
   it('drops options that stopped matching while it was spinning', async () => {

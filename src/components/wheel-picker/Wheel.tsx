@@ -8,6 +8,7 @@ const ROW = 48; // px per row
 const STEP = 20; // degrees between neighbouring rows on the drum
 const RADIUS = ROW / ((STEP * Math.PI) / 180); // drum radius at which rows sit edge to edge
 const SLOTS = 4; // rows drawn above and below the centre
+const TURN_PX = 4; // px of movement needed to change the spin's direction; a finger's wobble as it lifts is smaller
 const FADE = 'linear-gradient(transparent, #000 25%, #000 75%, transparent)';
 
 interface WheelProps {
@@ -35,26 +36,32 @@ export function Wheel({ segments, position, spinning, winnerId, onSpin, label, a
   const count = segments.length;
   const [pos, setPos] = useState(() => position.get());
   useMotionValueEvent(position, 'change', setPos);
-  const drag = useRef<{ startY: number; startPos: number; moved: number } | null>(null);
+  const drag = useRef<{ startY: number; startPos: number; moved: number; lastY: number; dir: 1 | -1 } | null>(null);
   const interactive = !spinning && !disabled && count > 0;
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (!interactive) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    drag.current = { startY: e.clientY, startPos: position.get(), moved: 0 };
+    drag.current = { startY: e.clientY, startPos: position.get(), moved: 0, lastY: e.clientY, dir: 1 };
   };
   const onPointerMove = (e: React.PointerEvent) => {
     const d = drag.current;
     if (!d) return;
     const dy = e.clientY - d.startY;
     d.moved = Math.max(d.moved, Math.abs(dy));
+    // The latest movement decides the spin's direction, so a final flick wins over the drag before it.
+    const step = e.clientY - d.lastY;
+    if (Math.abs(step) >= TURN_PX) {
+      d.dir = step < 0 ? 1 : -1;
+      d.lastY = e.clientY;
+    }
     position.set(d.startPos - dy / ROW); // dragging up rolls the rows up
   };
   const onPointerUp = () => {
     const d = drag.current;
     drag.current = null;
     if (!d) return;
-    if (d.moved > ROW / 2) onSpin(position.get() >= d.startPos ? 1 : -1); // keep rolling the way it was pushed
+    if (d.moved > ROW / 2) onSpin(d.dir); // keep rolling the way it was pushed
     else animate(position, Math.round(position.get()), { duration: 0.2, ease: 'easeOut' }); // settle on a row
   };
 
