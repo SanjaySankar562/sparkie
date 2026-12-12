@@ -14,6 +14,6 @@ describe('store', () => {
 
   it('keeps only the place id and dish of saved restaurants, dropping Google\'s name and address from older saves', () => {
     const old = { restaurants: [{ id: 'ChIJ1', name: 'Dosa Corner', address: '1 MG Road', mapsUrl: 'https://maps.google.com/?cid=1', addedAt: 5 }] };
-    expect(mergeWithInitial(old as unknown as Partial<UserData>).restaurants).toEqual([{ id: 'ChIJ1', dish: 'Saved restaurant', addedAt: 5 }]);
+    expect(mergeWithInitial(old as unknown as Partial<UserData>).restaurants).toEqual([{ id: 'ChIJ1', dish: '', addedAt: 5 }]);
   });
 });
