@@ -1,6 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
-import { ChefHat, Clapperboard, Download, Moon, ShoppingBag, Sun, UserRound, WifiOff, type LucideIcon } from 'lucide-react';
+import { ChefHat, Clapperboard, Download, Moon, Search, ShoppingBag, Sun, UserRound, WifiOff, type LucideIcon } from 'lucide-react';
 import { useOnline } from '@/hooks/useOnline';
 import { useInstallPrompt, useIsDark } from '@/hooks/useAppChrome';
 import { useStore } from '@/services/storage/store';
@@ -92,6 +92,18 @@ export function AppShell() {
               {label}
             </NavLink>
           ))}
+          <NavLink
+            to="/search"
+            className={({ isActive }) =>
+              cn(
+                'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                isActive ? 'bg-accent-soft text-accent-soft-fg' : 'text-muted hover:bg-surface-2 hover:text-fg',
+              )
+            }
+          >
+            <Search className="size-5" aria-hidden />
+            Search
+          </NavLink>
         </nav>
         <div className="mt-auto space-y-2">
           {canInstall && (
@@ -118,6 +130,11 @@ export function AppShell() {
                   <Download />
                 </Button>
               )}
+              <Button variant="ghost" size="icon" asChild>
+                <NavLink to="/search" aria-label="Search dishes">
+                  <Search />
+                </NavLink>
+              </Button>
               <ThemeToggle />
             </div>
           </div>

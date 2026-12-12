@@ -9,6 +9,7 @@ const OrderPage = lazy(() => import('@/features/order/OrderPage'));
 const WatchPage = lazy(() => import('@/features/watch/WatchPage'));
 const YouPage = lazy(() => import('@/features/preferences/YouPage'));
 const PrivacyPage = lazy(() => import('@/features/privacy/PrivacyPage'));
+const SearchPage = lazy(() => import('@/features/search/SearchPage'));
 
 export const router = createBrowserRouter([
   {
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
       { path: 'watch', element: <WatchPage />, errorElement: <RouteError /> },
       { path: 'you', element: <YouPage />, errorElement: <RouteError /> },
       { path: 'privacy', element: <PrivacyPage />, errorElement: <RouteError /> },
+      { path: 'search', element: <SearchPage />, errorElement: <RouteError /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

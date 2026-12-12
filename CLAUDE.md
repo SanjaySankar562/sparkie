@@ -5,7 +5,7 @@ Mobile-first PWA that picks what to cook, order or watch. README.md has features
 ## Commands
 
 - `npm run dev`: Vite (5173) and the API server (8787) together
-- `npm test`: Vitest, 17 files and 159 tests, all passing
+- `npm test`: Vitest, 18 files and 163 tests, all passing
 - Windows: run tests from an uppercase drive path (`D:\...`, as PowerShell gives). From a lowercase one (Git Bash `cd /d/...` gives `d:\...`) Vitest loads itself twice and every file fails with "failed to find the current suite".
 - `npm run typecheck`, `npm run build`, `npm start` (production server serving `dist/`)
 
@@ -21,6 +21,7 @@ Mobile-first PWA that picks what to cook, order or watch. README.md has features
 
 - The picker is a vertical drum (`src/components/wheel-picker/`). The winner is chosen before the animation runs; the drum rolls to it, in the direction it was pushed (the Pick button rolls it up). Spin sounds and confetti: `src/utils/celebrate.ts`.
 - Photo recognition was removed (2026-12-11).
+- Search (`/search`, `src/services/search/search.ts`, added 2026-12-12) covers Cook and Order dishes only, not Watch (that would need a TMDB search route). Every typed word must match: names forgive one or two typos, ingredients and cuisines must match the start of a word (typos there gave "millet" → "fillet").
 - The Cook catalog (`src/services/recipes/catalog.ts`) has 153 dishes. 25 were added on 2026-12-12 (millet, regional and Bengali dishes, plus a new `bengali` cuisine), all checked in the browser.
 - Every recipe's steps and description are written for Sparkie. Never copy recipe text from cookbooks or recipe sites, even free ones: dish names and ingredient lists may be used as reference only.
 - A new dish's `wiki` title must be the exact English Wikipedia article (for example `Machher jhol` and `Solkadhi`, not their common spellings), or the photo is missing.
