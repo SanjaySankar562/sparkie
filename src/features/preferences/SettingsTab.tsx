@@ -4,10 +4,11 @@ import { CloudOff, Download, LogOut, Mail, RefreshCw, Share, SquarePlus, Trash2 
 import { toast } from 'sonner';
 import { DELIVERY_PLATFORMS, type PlatformId } from '@/services/restaurants/platforms';
 import { REGIONS, regionConfig } from '@/services/streaming/regions';
-import { cloudConfigured, deleteCloudData, sendMagicLink, signOut } from '@/services/storage/cloud';
+import { cloudConfigured, deleteAccount, deleteCloudData, sendMagicLink, signOut } from '@/services/storage/cloud';
 import { forgetSyncStamps, stopCloudSync, useAuth } from '@/services/storage/useCloudSync';
 import { pickData, useStore, type Theme } from '@/services/storage/store';
 import { isIos, isStandalone, useInstallPrompt } from '@/hooks/useAppChrome';
+import { useHealth } from '@/hooks/useHealth';
 import { useOnline } from '@/hooks/useOnline';
 import { ChipGroup, FieldLabel, Segmented } from '@/components/ui/choice';
 import { Button } from '@/components/ui/button';
@@ -47,6 +48,22 @@ function AccountCard() {
   const [sending, setSending] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // With the server's admin key the whole account goes; without it, only the synced data.
+  const fullDelete = useHealth()?.accounts === true;
+
+  const removeFromCloud = async () => {
+    try {
+      if (fullDelete) await deleteAccount();
+      else await deleteCloudData(auth.userId!);
+      stopCloudSync();
+      await signOut();
+      forgetSyncStamps();
+      toast.success(fullDelete ? 'Your account and cloud copy were deleted. Data on this device is kept.' : 'Your cloud copy was deleted. Data on this device is kept.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Couldn’t delete it. Try again.');
+    }
+    setConfirmDelete(false);
+  };
 
   if (!cloudConfigured) {
     return (
@@ -118,25 +135,12 @@ function AccountCard() {
               <LogOut /> Sign out
             </Button>
             {confirmDelete ? (
-              <Button
-                variant="danger"
-                onClick={async () => {
-                  try {
-                    await deleteCloudData(auth.userId!);
-                    toast.success('Your cloud copy was deleted. Data on this device is kept.');
-                    stopCloudSync();
-                    await signOut();
-                  } catch (err) {
-                    toast.error(err instanceof Error ? err.message : 'Couldn’t delete cloud data');
-                  }
-                  setConfirmDelete(false);
-                }}
-              >
-                <Trash2 /> Confirm: delete cloud copy
+              <Button variant="danger" onClick={removeFromCloud}>
+                <Trash2 /> {fullDelete ? 'Confirm: delete account and cloud copy' : 'Confirm: delete cloud copy'}
               </Button>
             ) : (
               <Button variant="ghost" onClick={() => setConfirmDelete(true)}>
-                Delete my cloud data
+                {fullDelete ? 'Delete my account' : 'Delete my cloud data'}
               </Button>
             )}
           </div>

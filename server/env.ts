@@ -10,6 +10,8 @@ export interface ServerEnv {
   streamingLinks: { apiKey: string } | null;
   /** Google Gemini: the chat helper. */
   gemini: { apiKey: string } | null;
+  /** Supabase admin access, only for deleting accounts. Needs the project URL and its secret key. */
+  accounts: { url: string; secretKey: string } | null;
   /** Trust X-Forwarded-For for client IPs (only behind a proxy you control). */
   trustProxy: boolean;
   /** Extra origins the browser may connect to (the Supabase project, if any). */
@@ -40,12 +42,14 @@ export function readEnv(e: NodeJS.ProcessEnv = process.env): ServerEnv {
   const linksKey = key('STREAMING_AVAILABILITY_API_KEY', e);
   const geminiKey = key('SPARKIE_GEMINI_API', e);
   const supabase = blank(e.VITE_SUPABASE_URL);
+  const supabaseSecret = key('SUPABASE_SECRET_KEY', e);
   return {
     port: Number(e.PORT) || 8787,
     tmdb: tmdbToken || tmdbKey ? { readToken: tmdbToken, apiKey: tmdbKey } : null,
     places: placesKey ? { apiKey: placesKey } : null,
     streamingLinks: linksKey ? { apiKey: linksKey } : null,
     gemini: geminiKey ? { apiKey: geminiKey } : null,
+    accounts: supabase && supabaseSecret ? { url: supabase, secretKey: supabaseSecret } : null,
     trustProxy: blank(e.TRUST_PROXY) === 'true',
     connectOrigins: supabase ? [new URL(supabase).origin] : [],
   };

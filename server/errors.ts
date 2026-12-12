@@ -1,6 +1,6 @@
 /** An error with a safe, user-facing message and an HTTP status for the API response. */
 export class PublicError extends Error {
-  readonly status: 400 | 404 | 422 | 429 | 502 | 503 | 504;
+  readonly status: 400 | 401 | 404 | 422 | 429 | 502 | 503 | 504;
   readonly code: string;
   constructor(status: PublicError['status'], code: string, message: string) {
     super(message);

@@ -12,13 +12,15 @@ export class ApiError extends Error {
 }
 
 interface RequestOptions {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'DELETE';
   body?: unknown;
+  /** The signed-in user's Supabase access token, for the routes that act on their account. */
+  token?: string;
   signal?: AbortSignal;
   timeoutMs?: number;
 }
 
-export async function api<T>(path: string, { method = 'GET', body, signal, timeoutMs = 15000 }: RequestOptions = {}): Promise<T> {
+export async function api<T>(path: string, { method = 'GET', body, token, signal, timeoutMs = 15000 }: RequestOptions = {}): Promise<T> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     throw new ApiError('You’re offline. This needs an internet connection.', 0, 'offline');
   }
@@ -27,7 +29,7 @@ export async function api<T>(path: string, { method = 'GET', body, signal, timeo
   try {
     res = await fetch(path, {
       method,
-      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+      headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...(token ? { authorization: `Bearer ${token}` } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
@@ -57,15 +59,17 @@ export interface Health {
   movies: boolean;
   places: boolean;
   chat: boolean;
+  /** The server can delete a whole account (not only its synced data). */
+  accounts: boolean;
 }
 
-const NO_SERVER: Health = { server: false, movies: false, places: false, chat: false };
+const NO_SERVER: Health = { server: false, movies: false, places: false, chat: false, accounts: false };
 let healthCache: Promise<Health> | null = null;
 
 export function fetchHealth(force = false): Promise<Health> {
   if (!healthCache || force) {
     healthCache = api<Omit<Health, 'server'>>('/api/health', { timeoutMs: 6000 })
-      .then((h) => ({ server: true, movies: !!h.movies, places: !!h.places, chat: !!h.chat }))
+      .then((h) => ({ server: true, movies: !!h.movies, places: !!h.places, chat: !!h.chat, accounts: !!h.accounts }))
       .catch(() => {
         healthCache = null; // retry next time (e.g. after coming back online)
         return NO_SERVER;

@@ -5,7 +5,7 @@ Mobile-first PWA that picks what to cook, order or watch. README.md has features
 ## Commands
 
 - `npm run dev`: Vite (5173) and the API server (8787) together
-- `npm test`: Vitest, 16 files and 139 tests, all passing
+- `npm test`: Vitest, 16 files and 144 tests, all passing
 - Windows: run tests from an uppercase drive path (`D:\...`, as PowerShell gives). From a lowercase one (Git Bash `cd /d/...` gives `d:\...`) Vitest loads itself twice and every file fails with "failed to find the current suite".
 - `npm run typecheck`, `npm run build`, `npm start` (production server serving `dist/`)
 
@@ -33,7 +33,7 @@ Mobile-first PWA that picks what to cook, order or watch. README.md has features
 - Watch data comes from TMDB (tried Watchmode on 2026-12-11; its India data was far thinner, so it was removed). TMDB's free key is non-commercial: a commercial launch needs a TMDB agreement.
 - TMDB attribution is done (2026-12-12): TMDB's official "Alt short (blue)" logo (`public/tmdb-logo.svg`) and its current notice text, in `src/features/watch/TmdbCredit.tsx`. It is shown on the Watch page and in a Credits card in Settings. TMDB requires the logo to stay smaller than Sparkie's own.
 - Privacy page: `/privacy` (`src/features/privacy/PrivacyPage.tsx`), linked from the chat notice, the sign-in form and Settings → Your data. It describes what the code does today. Update it whenever a feature starts sending data somewhere new.
-- Before a public launch: set `CONTACT_EMAIL` in `PrivacyPage.tsx` (empty now, so the page says no contact was added yet). "Delete my cloud data" removes the synced data but not the Supabase sign-in account, so email deletion is a manual request. Also still needed: a test on a real phone.
+- Before a public launch: set `CONTACT_EMAIL` in `PrivacyPage.tsx` (empty now, so the page says no contact was added yet). With `SUPABASE_SECRET_KEY` on the server, Settings shows "Delete my account" (`DELETE /api/account`): the server checks the user's access token with Supabase, then deletes that user, and the `user_state` row goes with it by cascade. Without the key the button is "Delete my cloud data" and the email stays in Supabase. Neither path has been run against a live Supabase project. Also still needed: a test on a real phone.
 - TMDB terms: watchlist entries are kept longer than TMDB's 6-month limit on stored data.
 - Direct watch links (Streaming Availability API) are coded and tested against fake responses only: no key yet. Check its terms for attribution before launch.
 - The chat helper (Gemini, `src/features/chat/`) works with a real key (`SPARKIE_GEMINI_API`, a Windows user env var), tested live on 2026-12-11. The panel was checked in the browser on 2026-12-12: replies, pick cards, and links to Cook recipes and Order picks all work. Each dish's line for the bot lists its main ingredients (no spices or staples) within 160 characters (`src/services/chat/candidates.ts`). Ingredient names are the words the bot matches, so the millet flours are named "(sorghum millet)" and "(pearl millet)". On Gemini's free tier Google may use the chats; a public launch needs the paid tier or the notice kept.

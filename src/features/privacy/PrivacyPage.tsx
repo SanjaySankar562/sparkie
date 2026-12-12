@@ -48,8 +48,9 @@ export default function PrivacyPage() {
           sign-in link. Your saved data (the list above) is then stored in Supabase so your other devices can download it. Only your account can read it.
         </p>
         <p>
-          <strong>Delete my cloud data</strong> in Settings removes the synced data at once. Your email address stays in the sign-in system until you ask us to remove it
-          (see Contact).
+          <strong>Delete my account</strong> in Settings removes your account, your email address and your synced data at once. If the button says{' '}
+          <strong>Delete my cloud data</strong> instead, this server can only remove the synced data: your email address stays in the sign-in system until you ask us to
+          remove it (see Contact).
         </p>
       </Section>
 

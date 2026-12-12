@@ -2,6 +2,7 @@
 // VITE_SUPABASE_ANON_KEY are set (the anon key is public by design; Row Level Security
 // in supabase/migrations restricts each user to their own row).
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { api } from '@/services/api/client';
 import type { UserData } from './store';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -47,4 +48,13 @@ export async function deleteCloudData(userId: string): Promise<void> {
   const sb = await getSupabase();
   const { error } = await sb.from('user_state').delete().eq('user_id', userId);
   if (error) throw error;
+}
+
+/** Deletes the signed-in account and its synced data, through the Sparkie server (it holds the admin key). */
+export async function deleteAccount(): Promise<void> {
+  const sb = await getSupabase();
+  const { data } = await sb.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error('You’re not signed in. Sign in again, then try once more.');
+  await api<{ deleted: true }>('/api/account', { method: 'DELETE', token });
 }

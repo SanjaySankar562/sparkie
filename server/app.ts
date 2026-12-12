@@ -12,6 +12,7 @@ import { createTmdb, type TmdbAdapter } from './adapters/tmdb.ts';
 import { createGooglePlaces, type PlacesAdapter } from './adapters/places-google.ts';
 import { createStreamingLinks, type LinksAdapter } from './adapters/streaming-links.ts';
 import { createGemini, type ChatAdapter } from './adapters/gemini.ts';
+import { createSupabaseAccounts, type AccountsAdapter } from './adapters/accounts-supabase.ts';
 import { CHAT_KINDS, CHAT_LIMITS } from '../src/services/chat/types.ts';
 
 export interface AppDeps {
@@ -19,6 +20,7 @@ export interface AppDeps {
   places?: PlacesAdapter | null;
   links?: LinksAdapter | null;
   chat?: ChatAdapter | null;
+  accounts?: AccountsAdapter | null;
   /** CSP hashes ('sha256-…') of inline scripts in the built index.html. */
   scriptHashes?: string[];
 }
@@ -30,6 +32,8 @@ const REQUESTS_PER_MINUTE = 120;
 // Chat messages: each one costs Gemini quota (or money, on the paid tier).
 const CHAT_PER_HOUR = 30;
 const CHAT_TOTAL_PER_HOUR = 500;
+// Account deletions: a person needs one; this only bounds calls to Supabase's admin API.
+const ACCOUNT_DELETES_PER_HOUR = 10;
 const REGION_CODES = REGIONS.map((r) => r.code) as [string, ...string[]];
 
 const WatchFiltersSchema = z.object({
@@ -138,6 +142,7 @@ export function createApp(env: ServerEnv, deps: AppDeps = {}) {
   const places = deps.places !== undefined ? deps.places : env.places ? createGooglePlaces(env.places.apiKey) : null;
   const links = deps.links !== undefined ? deps.links : env.streamingLinks ? createStreamingLinks(env.streamingLinks.apiKey) : null;
   const chat = deps.chat !== undefined ? deps.chat : env.gemini ? createGemini(env.gemini.apiKey) : null;
+  const accounts = deps.accounts !== undefined ? deps.accounts : env.accounts ? createSupabaseAccounts(env.accounts.url, env.accounts.secretKey) : null;
 
   // The client's rate-limit key: its IPv4 address, or its IPv6 block (see rateKey).
   const ipOf = (c: Context): string => {
@@ -157,6 +162,7 @@ export function createApp(env: ServerEnv, deps: AppDeps = {}) {
   const placesTotal = rateLimiter(PLACES_TOTAL_PER_HOUR, 3_600_000);
   const chatLimit = rateLimiter(CHAT_PER_HOUR, 3_600_000);
   const chatTotal = rateLimiter(CHAT_TOTAL_PER_HOUR, 3_600_000);
+  const deleteLimit = rateLimiter(ACCOUNT_DELETES_PER_HOUR, 3_600_000);
 
   const app = new Hono();
 
@@ -190,7 +196,7 @@ export function createApp(env: ServerEnv, deps: AppDeps = {}) {
     await next();
   });
 
-  app.get('/api/health', (c) => c.json({ movies: !!tmdb, places: !!places, chat: !!chat }));
+  app.get('/api/health', (c) => c.json({ movies: !!tmdb, places: !!places, chat: !!chat, accounts: !!accounts }));
 
   app.get('/api/watch/providers', async (c) => {
     if (!tmdb) throw notConfigured('Movie & series search');
@@ -236,6 +242,16 @@ export function createApp(env: ServerEnv, deps: AppDeps = {}) {
     if (!chatLimit(ipOf(c))) throw new PublicError(429, 'rate_limited', 'That’s a lot of chatting for one hour. Try again later.');
     if (!chatTotal('all')) throw new PublicError(429, 'rate_limited', 'The chat helper is very busy right now. Try again later.');
     return c.json(await chat.chat(body.messages, body.candidates));
+  });
+
+  // Deletes the caller's own account. The token is the browser's Supabase access token; no cookies, so no CSRF.
+  app.delete('/api/account', async (c) => {
+    if (!accounts) throw notConfigured('Account deletion');
+    const token = /^Bearer (\S+)$/.exec(c.req.header('authorization') ?? '')?.[1];
+    if (!token) throw new PublicError(401, 'unauthorized', 'Sign in first.');
+    if (!deleteLimit(ipOf(c))) throw new PublicError(429, 'rate_limited', 'Too many tries this hour. Try again later.');
+    await accounts.deleteAccount(token);
+    return c.json({ deleted: true });
   });
 
   app.all('/api/*', (c) => c.json({ error: 'Not found', code: 'not_found' }, 404));

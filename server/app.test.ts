@@ -5,6 +5,8 @@ import { readEnv } from './env.ts';
 import type { TmdbAdapter } from './adapters/tmdb.ts';
 import type { PlacesAdapter } from './adapters/places-google.ts';
 import type { ChatAdapter } from './adapters/gemini.ts';
+import type { AccountsAdapter } from './adapters/accounts-supabase.ts';
+import { PublicError } from './errors.ts';
 import { DEFAULT_WATCH_FILTERS } from '../src/services/streaming/discover.ts';
 
 const env = readEnv({ PORT: '0' });
@@ -14,12 +16,12 @@ const post = (app: ReturnType<typeof createApp>, path: string, body: unknown) =>
   app.request(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
 
 describe('API without integrations configured', () => {
-  const app = createApp(env, { tmdb: null, places: null, chat: null });
+  const app = createApp(env, { tmdb: null, places: null, chat: null, accounts: null });
 
   it('reports every integration as off', async () => {
     const res = await app.request('/api/health');
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ movies: false, places: false, chat: false });
+    expect(await res.json()).toEqual({ movies: false, places: false, chat: false, accounts: false });
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(res.headers.get('content-security-policy')).toContain("default-src 'self'");
   });
@@ -32,6 +34,12 @@ describe('API without integrations configured', () => {
     ['POST', '/api/chat', { messages: [{ role: 'user', text: 'hi' }], candidates: [{ kind: 'cook', id: 'dal', name: 'Dal', info: '' }] }],
   ])('%s %s answers 503 not_configured', async (method, path, body) => {
     const res = method === 'GET' ? await app.request(path) : await post(app, path, body);
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ code: 'not_configured' });
+  });
+
+  it('DELETE /api/account answers 503 not_configured', async () => {
+    const res = await app.request('/api/account', { method: 'DELETE', headers: { authorization: 'Bearer t' } });
     expect(res.status).toBe(503);
     expect(await res.json()).toMatchObject({ code: 'not_configured' });
   });
@@ -169,7 +177,41 @@ describe('chat endpoint', () => {
   });
 });
 
+describe('account deletion endpoint', () => {
+  const deleteAccount = vi.fn<AccountsAdapter['deleteAccount']>(async () => {});
+  const app = createApp(env, { tmdb: null, accounts: { deleteAccount } });
+  const del = (authorization?: string) => app.request('/api/account', { method: 'DELETE', headers: authorization ? { authorization } : {} });
+
+  it('needs a bearer token and never calls Supabase without one', async () => {
+    for (const auth of [undefined, 'Basic abc', 'Bearer ', 'Bearer a b']) {
+      const res = await del(auth);
+      expect(res.status).toBe(401);
+      expect(await res.json()).toMatchObject({ code: 'unauthorized' });
+    }
+    expect(deleteAccount).not.toHaveBeenCalled();
+  });
+
+  it('deletes the account the token belongs to', async () => {
+    const res = await del('Bearer user-token');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ deleted: true });
+    expect(deleteAccount).toHaveBeenCalledWith('user-token');
+  });
+
+  it('passes on a rejected token as 401', async () => {
+    deleteAccount.mockRejectedValueOnce(new PublicError(401, 'unauthorized', 'Your sign-in has expired.'));
+    const res = await del('Bearer expired');
+    expect(res.status).toBe(401);
+  });
+});
+
 describe('readEnv', () => {
+  it('turns account deletion on only with both the Supabase URL and the secret key', () => {
+    expect(readEnv({ SUPABASE_SECRET_KEY: 'k' }).accounts).toBeNull();
+    expect(readEnv({ VITE_SUPABASE_URL: 'https://p.supabase.co' }).accounts).toBeNull();
+    expect(readEnv({ VITE_SUPABASE_URL: 'https://p.supabase.co', SUPABASE_SECRET_KEY: 'k' }).accounts).toEqual({ url: 'https://p.supabase.co', secretKey: 'k' });
+  });
+
   it('treats an unexpanded ${NAME} placeholder from .env as a missing key', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect(readEnv({ TMDB_READ_TOKEN: '${TMDB_READ_TOKEN}' }).tmdb).toBeNull();

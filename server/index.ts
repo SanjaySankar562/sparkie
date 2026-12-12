@@ -43,5 +43,5 @@ if (hasBuild) {
 serve({ fetch: app.fetch, port }, (info) => {
   const on = (b: boolean) => (b ? 'on' : 'off (not configured)');
   console.log(`Sparkie API on http://localhost:${info.port}${hasBuild ? ' (serving dist/)' : ''}`);
-  console.log(`  movies: ${on(!!env.tmdb)} · direct watch links: ${on(!!env.streamingLinks)} · restaurants: ${on(!!env.places)} · chat helper: ${on(!!env.gemini)}`);
+  console.log(`  movies: ${on(!!env.tmdb)} · direct watch links: ${on(!!env.streamingLinks)} · restaurants: ${on(!!env.places)} · chat helper: ${on(!!env.gemini)} · account deletion: ${on(!!env.accounts)}`);
 });

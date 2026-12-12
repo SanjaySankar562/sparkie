@@ -54,6 +54,7 @@ Server-side values stay on the server. Only `VITE_*` values are built into the b
 | `GOOGLE_PLACES_API_KEY` | server | Nearby restaurant search. |
 | `SPARKIE_GEMINI_API` | server | The chat helper. |
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | browser and server | Optional accounts and cloud sync. The anon key is public by design. |
+| `SUPABASE_SECRET_KEY` | server | Optional. Lets "Delete my account" remove the whole account, email included. An admin key: never give it a `VITE_` name. |
 
 ## Setting up the integrations
 
@@ -98,6 +99,7 @@ The browser sends the conversation (the last 12 messages) and Sparkie's own dish
 2. Run `supabase/migrations/0001_user_state.sql` in the SQL editor, or use `supabase db push`. It creates one `user_state` row per user, with Row Level Security so each user can read and write only their own row.
 3. Under Authentication → URL configuration, set the Site URL to your app's URL and add `<your-url>/you?tab=settings` to the redirect URLs.
 4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then rebuild. These are built into the browser bundle.
+5. Optional: set `SUPABASE_SECRET_KEY` on the server (Project Settings → API keys: a secret key, or the legacy service_role key). Settings then offers "Delete my account", which deletes the Supabase user and, through `on delete cascade`, its synced data. Without it the button deletes only the synced data and the email stays in Supabase.
 
 Sign-in is an email magic link. Changes are synced 1.5 s after they happen. Before each upload the app reads the cloud copy: if only one side changed since this device last synced, that side wins (so removals stick); if both changed, the lists are combined and settings come from the newer copy, so nothing another device added is lost. In that case an item removed on just one side can come back. "Reset everything" while signed in signs you out first, so the cloud copy is kept. The device's location is never synced; the typed delivery area is synced only if "Remember my area" is on.
 
@@ -105,7 +107,7 @@ Sign-in is an email magic link. Changes are synced 1.5 s after they happen. Befo
 
 ```bash
 npm run typecheck   # tsc -b: app, server and config projects
-npm test            # vitest: 16 files, 139 tests
+npm test            # vitest: 16 files, 144 tests
 ```
 
 The tests cover:
