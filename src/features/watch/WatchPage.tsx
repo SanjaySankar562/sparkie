@@ -15,6 +15,7 @@ import { ErrorBoundary } from '@/components/shared/Errors';
 import { Button } from '@/components/ui/button';
 import { EmptyState, Notice, Spinner } from '@/components/ui/primitives';
 import { WatchFiltersPanel, watchFilterSummary } from './WatchFiltersPanel';
+import { TmdbCredit } from './TmdbCredit';
 import { WatchResult } from './WatchResult';
 import { useWatchPool } from './useWatchPool';
 
@@ -156,11 +157,7 @@ export default function WatchPage() {
               </EmptyState>
             )}
           </ErrorBoundary>
-          {live && (
-            <p className="text-xs text-subtle">
-              Movie data and ratings from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data by JustWatch.
-            </p>
-          )}
+          {live && <TmdbCredit />}
         </div>
       }
     />

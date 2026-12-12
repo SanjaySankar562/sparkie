@@ -11,6 +11,7 @@ import { useOnline } from '@/hooks/useOnline';
 import { ChipGroup, FieldLabel, Segmented } from '@/components/ui/choice';
 import { Button } from '@/components/ui/button';
 import { Card, Input, Notice, SectionTitle, SwitchRow } from '@/components/ui/primitives';
+import { TmdbCredit } from '@/features/watch/TmdbCredit';
 
 function InstallCard() {
   const { canInstall, install, installed } = useInstallPrompt();
@@ -194,6 +195,19 @@ function DataCard() {
   );
 }
 
+function CreditsCard() {
+  return (
+    <Card className="space-y-3 p-5">
+      <SectionTitle>Credits</SectionTitle>
+      <TmdbCredit />
+      <p className="text-xs text-subtle">
+        Dish photos come from Wikipedia and Wikimedia Commons, each under its own free licence. Tap “Photo: Wikipedia” on a recipe photo to see its author and licence.
+        Recipes are written for Sparkie.
+      </p>
+    </Card>
+  );
+}
+
 export function SettingsTab() {
   const settings = useStore((s) => s.settings);
   const setSettings = useStore((s) => s.setSettings);
@@ -236,6 +250,7 @@ export function SettingsTab() {
       <AccountCard />
       <InstallCard />
       <DataCard />
+      <CreditsCard />
     </div>
   );
 }

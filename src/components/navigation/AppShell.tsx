@@ -128,7 +128,8 @@ export function AppShell() {
         <UpdatePrompt />
         <ScrollRestoration />
 
-        <main id="main" className="flex-1 pb-24 md:pb-10">
+        {/* Bottom padding clears the tab bar and the floating chat button, so it never covers the last lines. */}
+        <main id="main" className="flex-1 pb-40 md:pb-24">
           <Suspense
             fallback={
               <div className="grid min-h-[50dvh] place-items-center">

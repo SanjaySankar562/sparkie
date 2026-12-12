@@ -31,7 +31,8 @@ Mobile-first PWA that picks what to cook, order or watch. README.md has features
 ## Open items
 
 - Watch data comes from TMDB (tried Watchmode on 2026-12-11; its India data was far thinner, so it was removed). TMDB's free key is non-commercial: a commercial launch needs a TMDB agreement.
-- TMDB terms: add an approved TMDB logo and a credits section (the notice text is already on the Watch page).
+- TMDB attribution is done (2026-12-12): TMDB's official "Alt short (blue)" logo (`public/tmdb-logo.svg`) and its current notice text, in `src/features/watch/TmdbCredit.tsx`. It is shown on the Watch page and in a Credits card in Settings. TMDB requires the logo to stay smaller than Sparkie's own.
+- Still needed before a public launch: a privacy page (chats go to Gemini, sign-in takes an email), and a test on a real phone.
 - TMDB terms: watchlist entries are kept longer than TMDB's 6-month limit on stored data.
 - Direct watch links (Streaming Availability API) are coded and tested against fake responses only: no key yet. Check its terms for attribution before launch.
 - The chat helper (Gemini, `src/features/chat/`) works with a real key (`SPARKIE_GEMINI_API`, a Windows user env var), tested live on 2026-12-11. The panel was checked in the browser on 2026-12-12: replies, pick cards, and links to Cook recipes and Order picks all work. Each dish's line for the bot lists its main ingredients (no spices or staples) within 160 characters (`src/services/chat/candidates.ts`). Ingredient names are the words the bot matches, so the millet flours are named "(sorghum millet)" and "(pearl millet)". On Gemini's free tier Google may use the chats; a public launch needs the paid tier or the notice kept.
