@@ -1,0 +1,135 @@
+import { useId, useState } from 'react';
+import { Plus, X } from 'lucide-react';
+import { toast } from 'sonner';
+import { INGREDIENTS, ingredientInfo, matchIngredient } from '@/services/ingredients/catalog';
+import type { InventoryMatch } from '@/services/ingredients/inventory';
+import { ingredientName } from '@/services/recipes/quantities';
+import { useStore } from '@/services/storage/store';
+import { Button } from '@/components/ui/button';
+import { EmptyState, Input } from '@/components/ui/primitives';
+import { cn } from '@/utils/cn';
+
+const SUGGESTIONS = INGREDIENTS.filter((i) => !i.staple);
+
+export function PantryEditor() {
+  const pantry = useStore((s) => s.pantry);
+  const addToPantry = useStore((s) => s.addToPantry);
+  const removeFromPantry = useStore((s) => s.removeFromPantry);
+  const setPantry = useStore((s) => s.setPantry);
+  const [text, setText] = useState('');
+  const listId = useId();
+
+  const add = () => {
+    const names = text.split(',').map((t) => t.trim()).filter(Boolean);
+    if (!names.length) return;
+    const found: string[] = [];
+    const unknown: string[] = [];
+    for (const n of names) {
+      const id = matchIngredient(n);
+      if (id) found.push(id);
+      else unknown.push(n);
+    }
+    if (found.length) addToPantry(found);
+    if (unknown.length) toast.warning(`Not in our ingredient list: ${unknown.join(', ')}`, { description: 'Try a more common name, e.g. “capsicum” or “paneer”.' });
+    setText('');
+  };
+
+  return (
+    <div className="space-y-4">
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          add();
+        }}
+      >
+        <label htmlFor={`${listId}-input`} className="sr-only">
+          Add an ingredient
+        </label>
+        <Input id={`${listId}-input`} list={listId} value={text} onChange={(e) => setText(e.target.value)} placeholder="Add ingredients, e.g. paneer, tomato" autoComplete="off" />
+        <datalist id={listId}>
+          {SUGGESTIONS.map((i) => (
+            <option key={i.id} value={i.name} />
+          ))}
+        </datalist>
+        <Button type="submit" variant="secondary" aria-label="Add ingredient">
+          <Plus /> Add
+        </Button>
+      </form>
+      {pantry.length > 0 ? (
+        <div>
+          <div className="mb-2 flex items-center justify-between">
+            <p className="text-sm font-semibold">
+              In your kitchen <span className="text-muted">({pantry.length})</span>
+            </p>
+            <Button variant="link" size="sm" onClick={() => setPantry([])}>
+              Clear all
+            </Button>
+          </div>
+          <ul className="flex flex-wrap gap-1.5">
+            {pantry.map((id) => (
+              <li key={id}>
+                <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft py-1 pr-1 pl-3 text-sm text-accent-soft-fg">
+                  {ingredientInfo(id)?.name ?? id}
+                  <button type="button" onClick={() => removeFromPantry(id)} className="grid size-5 place-items-center rounded-full hover:bg-black/10" aria-label={`Remove ${ingredientInfo(id)?.name ?? id}`}>
+                    <X className="size-3" />
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <p className="text-sm text-muted">Add what you have — we’ll rank dishes by how many of your ingredients they use.</p>
+      )}
+    </div>
+  );
+}
+
+export function MatchList({ matches, selectedId, onSelect }: { matches: InventoryMatch[]; selectedId?: string; onSelect: (m: InventoryMatch) => void }) {
+  const pantry = useStore((s) => s.pantry);
+  if (pantry.length === 0) return null;
+  if (matches.length === 0) {
+    return (
+      <EmptyState emoji="🧺" title="No dishes use these yet">
+        None of the dishes that match your filters use these ingredients. Add more, or loosen the filters.
+      </EmptyState>
+    );
+  }
+  return (
+    <div>
+      <p className="mb-2 text-sm font-semibold">Best matches for what you have</p>
+      <ul className="space-y-2">
+        {matches.slice(0, 12).map((m) => {
+          const total = m.have.length + m.missing.length;
+          return (
+            <li key={m.recipe.id}>
+              <button
+                type="button"
+                onClick={() => onSelect(m)}
+                aria-pressed={selectedId === m.recipe.id}
+                className={cn('flex w-full items-center gap-3 rounded-2xl border bg-surface p-3 text-left transition-colors hover:bg-surface-2', selectedId === m.recipe.id ? 'border-accent' : 'border-border')}
+              >
+                <span className="text-2xl" aria-hidden>
+                  {m.recipe.emoji}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{m.recipe.name}</span>
+                  <span className="block truncate text-xs text-muted">
+                    {m.missing.length ? `Missing: ${m.missing.map(ingredientName).join(', ')}` : 'You have everything (plus pantry basics)'}
+                  </span>
+                </span>
+                <span className="shrink-0 text-right">
+                  <span className="block text-sm font-bold text-success tabular-nums">
+                    {m.have.length}/{total}
+                  </span>
+                  <span className="block text-[10px] text-subtle uppercase">you have</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

@@ -1,0 +1,103 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { segmentAtCenter } from '@/utils/picker';
+import { Wheel } from './Wheel';
+import { useWheelPicker, type WheelItem } from './useWheelPicker';
+
+// Reduced motion keeps the spin short (0.25 s) so the test runs in real time.
+const realMatchMedia = window.matchMedia;
+beforeAll(() => {
+  window.matchMedia = (query: string) =>
+    ({
+      matches: query.includes('prefers-reduced-motion'),
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }) as MediaQueryList;
+});
+afterAll(() => {
+  window.matchMedia = realMatchMedia;
+});
+
+function Harness({ pool, onPicked }: { pool: WheelItem[]; onPicked: (w: WheelItem) => void }) {
+  const picker = useWheelPicker(pool, { recentIds: [], allowRepeats: true, onPicked });
+  return (
+    <>
+      <Wheel
+        label="Test wheel"
+        segments={picker.segments}
+        position={picker.position}
+        spinning={picker.phase === 'spinning'}
+        winnerId={picker.winner?.id}
+        onSpin={() => void picker.spin()}
+        announcement={picker.announcement}
+      />
+      <button type="button" onClick={() => void picker.spin()} disabled={picker.phase === 'spinning' || picker.poolSize === 0}>
+        Pick
+      </button>
+      <output data-testid="center">{picker.segments[segmentAtCenter(picker.position.get(), picker.segments.length)]?.id}</output>
+    </>
+  );
+}
+
+const POOL: WheelItem[] = [
+  { id: 'a', label: 'Idli' },
+  { id: 'b', label: 'Dosa' },
+  { id: 'c', label: 'Poha' },
+  { id: 'a', label: 'Idli (duplicate)' },
+];
+const VEGAN: WheelItem[] = [
+  { id: 'd', label: 'Chana Masala' },
+  { id: 'e', label: 'Aloo Gobi' },
+];
+const drum = () => screen.getByRole('img', { name: /^Test wheel/ });
+
+describe('Wheel', () => {
+  it('spins from the keyboard, stops with the winner in the centre row and announces it', async () => {
+    const onPicked = vi.fn();
+    render(<Harness pool={POOL} onPicked={onPicked} />);
+    expect(screen.getByRole('img', { name: /Test wheel: 3 options/ })).toBeInTheDocument();
+
+    screen.getByRole('button', { name: 'Pick' }).focus();
+    await userEvent.keyboard('{Enter}');
+
+    await waitFor(() => expect(onPicked).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    const winner = onPicked.mock.calls[0]![0] as WheelItem;
+    expect(['a', 'b', 'c']).toContain(winner.id);
+    expect(screen.getByText(`Picked ${winner.label}.`)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId('center')).toHaveTextContent(winner.id));
+  });
+
+  it('spins when the drum is dragged', async () => {
+    const onPicked = vi.fn();
+    render(<Harness pool={POOL} onPicked={onPicked} />);
+    fireEvent.pointerDown(drum(), { clientY: 200, pointerId: 1 });
+    fireEvent.pointerMove(drum(), { clientY: 120, pointerId: 1 });
+    fireEvent.pointerUp(drum(), { clientY: 120, pointerId: 1 });
+    await waitFor(() => expect(onPicked).toHaveBeenCalledTimes(1), { timeout: 3000 });
+  });
+
+  it('drops options that stopped matching while it was spinning', async () => {
+    const onPicked = vi.fn();
+    const { rerender } = render(<Harness pool={POOL} onPicked={onPicked} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Pick' }));
+    rerender(<Harness pool={VEGAN} onPicked={onPicked} />); // filters changed mid-spin
+    await waitFor(() => expect(onPicked).toHaveBeenCalledTimes(1), { timeout: 3000 });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Pick' }));
+    await waitFor(() => expect(onPicked).toHaveBeenCalledTimes(2), { timeout: 3000 });
+    expect(['d', 'e']).toContain((onPicked.mock.calls[1]![0] as WheelItem).id);
+    expect(drum()).toHaveAccessibleName(/2 options shown — (Chana Masala, Aloo Gobi|Aloo Gobi, Chana Masala)$/);
+  });
+
+  it('shows an empty drum when nothing matches', () => {
+    render(<Harness pool={[]} onPicked={() => {}} />);
+    expect(drum()).toHaveAccessibleName('Test wheel: 0 options shown');
+    expect(screen.getByRole('button', { name: 'Pick' })).toBeDisabled();
+  });
+});

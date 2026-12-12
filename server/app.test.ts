@@ -1,0 +1,180 @@
+// @vitest-environment node
+import { describe, expect, it, vi } from 'vitest';
+import { createApp, rateKey } from './app.ts';
+import { readEnv } from './env.ts';
+import type { TmdbAdapter } from './adapters/tmdb.ts';
+import type { PlacesAdapter } from './adapters/places-google.ts';
+import type { ChatAdapter } from './adapters/gemini.ts';
+import { DEFAULT_WATCH_FILTERS } from '../src/services/streaming/discover.ts';
+
+const env = readEnv({ PORT: '0' });
+const PLACES_PER_HOUR = 60;
+
+const post = (app: ReturnType<typeof createApp>, path: string, body: unknown) =>
+  app.request(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+
+describe('API without integrations configured', () => {
+  const app = createApp(env, { tmdb: null, places: null, chat: null });
+
+  it('reports every integration as off', async () => {
+    const res = await app.request('/api/health');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ movies: false, places: false, chat: false });
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(res.headers.get('content-security-policy')).toContain("default-src 'self'");
+  });
+
+  it.each([
+    ['GET', '/api/watch/providers?region=IN', undefined],
+    ['POST', '/api/watch/discover', { filters: DEFAULT_WATCH_FILTERS, region: 'IN', providerIds: [], page: 1 }],
+    ['GET', '/api/watch/title/movie/1', undefined],
+    ['POST', '/api/restaurants/search', { dish: 'Biryani', area: 'Chennai' }],
+    ['POST', '/api/chat', { messages: [{ role: 'user', text: 'hi' }], candidates: [{ kind: 'cook', id: 'dal', name: 'Dal', info: '' }] }],
+  ])('%s %s answers 503 not_configured', async (method, path, body) => {
+    const res = method === 'GET' ? await app.request(path) : await post(app, path, body);
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ code: 'not_configured' });
+  });
+
+  it('answers unknown API routes with a JSON 404', async () => {
+    const res = await app.request('/api/nope');
+    expect(res.status).toBe(404);
+    expect(await res.json()).toMatchObject({ code: 'not_found' });
+  });
+});
+
+describe('rate limits behind a proxy', () => {
+  const search = vi.fn<PlacesAdapter['search']>(async () => []);
+  const app = createApp(readEnv({ TRUST_PROXY: 'true' }), { tmdb: null, places: { search } });
+  const find = (xff: string) =>
+    app.request('/api/restaurants/search', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': xff }, body: JSON.stringify({ dish: 'Dosa', area: 'Chennai' }) });
+  // Use up one client's hourly restaurant searches; returns the status of the request after that.
+  async function exhaust(ips: (i: number) => string) {
+    for (let i = 0; i < PLACES_PER_HOUR; i++) expect((await find(ips(i))).status).toBe(200);
+    return (await find(ips(PLACES_PER_HOUR))).status;
+  }
+
+  it('ignores client-written X-Forwarded-For entries', async () => {
+    expect(await exhaust((i) => `10.0.${i}.1, 203.0.113.7`)).toBe(429);
+  });
+
+  it('still tells different clients apart', async () => {
+    expect((await find('203.0.113.8')).status).toBe(200);
+  });
+
+  it('counts a whole IPv6 /64 block as one client', async () => {
+    expect(await exhaust((i) => `2001:db8:1:2::${i.toString(16)}`)).toBe(429);
+    expect((await find('2001:db8:1:3::1')).status).toBe(200); // the next block is someone else
+  });
+
+  it('caps paid searches for all clients together', async () => {
+    const own = createApp(readEnv({ TRUST_PROXY: 'true' }), { tmdb: null, places: { search } });
+    const from = (ip: string) =>
+      own.request('/api/restaurants/search', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': ip }, body: JSON.stringify({ dish: 'Dosa', area: 'Chennai' }) });
+    // 500 different addresses, one search each, use up the hourly total; the next new address is refused.
+    for (let i = 0; i < 500; i++) expect((await from(`198.51.${i >> 8}.${i & 255}`)).status).toBe(200);
+    expect((await from('192.0.2.1')).status).toBe(429);
+  });
+
+  it('refuses oversized bodies', async () => {
+    const res = await post(app, '/api/restaurants/search', { dish: 'A'.repeat(6_000), area: 'Chennai' });
+    expect(res.status).toBe(413);
+  });
+});
+
+describe('rateKey', () => {
+  it('keeps IPv4 as is and reduces IPv6 to its /64 block', () => {
+    expect(rateKey('203.0.113.7')).toBe('203.0.113.7');
+    expect(rateKey('::ffff:203.0.113.7')).toBe('::ffff:203.0.113.7');
+    expect(rateKey('2001:DB8::1')).toBe('2001:db8:0:0::/64');
+    expect(rateKey('2001:0db8:0001:0002:aaaa:bbbb:cccc:dddd')).toBe('2001:db8:1:2::/64');
+    expect(rateKey('::1')).toBe('0:0:0:0::/64');
+  });
+});
+
+describe('watch endpoints', () => {
+  const discover = vi.fn<TmdbAdapter['discover']>(async () => ({ results: [], skipped: [], pages: 1 }));
+  const tmdb: TmdbAdapter = { providers: async () => [], discover, details: async () => Promise.reject(new Error('unused')) };
+  const app = createApp(env, { tmdb, places: null });
+
+  it('passes the country’s certificates for the age filter', async () => {
+    const res = await post(app, '/api/watch/discover', { filters: { ...DEFAULT_WATCH_FILTERS, age: 'kids' }, region: 'GB', providerIds: [8], page: 1 });
+    expect(res.status).toBe(200);
+    expect(discover).toHaveBeenCalledWith(expect.objectContaining({ age: 'kids' }), { region: 'GB', providerIds: [8], certifications: 'U|PG', page: 1 });
+  });
+
+  it('rejects unsupported countries and malformed filters', async () => {
+    expect((await post(app, '/api/watch/discover', { filters: DEFAULT_WATCH_FILTERS, region: 'XX', providerIds: [], page: 1 })).status).toBe(400);
+    expect((await post(app, '/api/watch/discover', { filters: { ...DEFAULT_WATCH_FILTERS, language: 'english' }, region: 'IN', providerIds: [], page: 1 })).status).toBe(400);
+    expect((await app.request('/api/watch/title/person/5')).status).toBe(400);
+  });
+});
+
+describe('title details with direct links', () => {
+  const details = { id: 'tmdb:movie:5', title: 'Film' } as unknown as Awaited<ReturnType<TmdbAdapter['details']>>;
+  const tmdb: TmdbAdapter = { providers: async () => [], discover: async () => ({ results: [], skipped: [], pages: 1 }), details: async () => details };
+
+  it('adds the links when the links service answers', async () => {
+    const links = { links: async () => [{ service: 'Netflix', url: 'https://www.netflix.com/title/5' }] };
+    const res = await createApp(env, { tmdb, places: null, links }).request('/api/watch/title/movie/5?region=IN');
+    expect(await res.json()).toMatchObject({ title: 'Film', links: [{ service: 'Netflix' }] });
+  });
+
+  it('still returns the details when the links service fails', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const links = { links: async () => Promise.reject(new Error('quota used up')) };
+    const res = await createApp(env, { tmdb, places: null, links }).request('/api/watch/title/movie/5?region=IN');
+    expect(res.status).toBe(200);
+    expect(await res.json()).not.toHaveProperty('links');
+    warn.mockRestore();
+  });
+});
+
+describe('restaurant search endpoint', () => {
+  const search = vi.fn<PlacesAdapter['search']>(async () => []);
+  const app = createApp(env, { tmdb: null, places: { search } });
+
+  it('needs an area or a location', async () => {
+    expect((await post(app, '/api/restaurants/search', { dish: 'Dosa' })).status).toBe(400);
+  });
+
+  it('builds the query from the dish and area', async () => {
+    const res = await post(app, '/api/restaurants/search', { dish: 'Masala Dosa', area: 'Indiranagar, Bengaluru' });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ results: [], source: 'Google Maps' });
+    expect(search).toHaveBeenCalledWith('Masala Dosa restaurant in Indiranagar, Bengaluru', undefined);
+  });
+});
+
+
+describe('chat endpoint', () => {
+  const chat = vi.fn<ChatAdapter['chat']>(async () => ({ reply: 'Try dal', picks: ['dal'] }));
+  const app = createApp(env, { tmdb: null, places: null, chat: { chat } });
+  const dal = { kind: 'cook', id: 'dal', name: 'Dal', info: 'vegan, Indian' };
+
+  it('passes a valid conversation through', async () => {
+    const res = await post(app, '/api/chat', { messages: [{ role: 'user', text: 'Something light' }], candidates: [dal] });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ reply: 'Try dal', picks: ['dal'] });
+    expect(chat).toHaveBeenCalledWith([{ role: 'user', text: 'Something light' }], [dal]);
+  });
+
+  it('rejects bad requests before they reach Gemini', async () => {
+    const calls = chat.mock.calls.length;
+    const many = Array.from({ length: 13 }, (_, i) => ({ role: i % 2 ? 'model' : 'user', text: 'x' }));
+    expect((await post(app, '/api/chat', { messages: many, candidates: [dal] })).status).toBe(400);
+    expect((await post(app, '/api/chat', { messages: [{ role: 'model', text: 'hi' }], candidates: [dal] })).status).toBe(400);
+    expect((await post(app, '/api/chat', { messages: [{ role: 'user', text: 'hi' }], candidates: [{ ...dal, id: 'Bad ID!' }] })).status).toBe(400);
+    expect(chat.mock.calls.length).toBe(calls);
+  });
+});
+
+describe('readEnv', () => {
+  it('treats an unexpanded ${NAME} placeholder from .env as a missing key', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(readEnv({ TMDB_READ_TOKEN: '${TMDB_READ_TOKEN}' }).tmdb).toBeNull();
+    expect(warn).toHaveBeenCalledOnce();
+    expect(readEnv({ TMDB_READ_TOKEN: ' real-token ' }).tmdb).toEqual({ readToken: 'real-token', apiKey: undefined });
+    warn.mockRestore();
+  });
+});

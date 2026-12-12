@@ -1,0 +1,125 @@
+import { useRef, useState } from 'react';
+import { animate, useMotionValueEvent, type MotionValue } from 'motion/react';
+import { cn } from '@/utils/cn';
+import { segmentAtCenter } from '@/utils/picker';
+import type { WheelItem } from './useWheelPicker';
+
+const ROW = 48; // px per row
+const STEP = 20; // degrees between neighbouring rows on the drum
+const RADIUS = ROW / ((STEP * Math.PI) / 180); // drum radius at which rows sit edge to edge
+const SLOTS = 4; // rows drawn above and below the centre
+const FADE = 'linear-gradient(transparent, #000 25%, #000 75%, transparent)';
+
+interface WheelProps {
+  segments: readonly WheelItem[];
+  /** Drum position in rows, driven by `useWheelPicker`. */
+  position: MotionValue<number>;
+  spinning: boolean;
+  winnerId?: string | null;
+  onSpin: () => void;
+  /** Accessible name, e.g. "Dish wheel". */
+  label: string;
+  /** Read out by screen readers (spin started, result). */
+  announcement?: string;
+  disabled?: boolean;
+  className?: string;
+}
+
+/**
+ * A vertical drum, like a phone's time picker: the options roll past a highlighted centre row,
+ * slow down and stop on the winner. Dragging it up or down also spins it. The page's own
+ * "Pick" button is the keyboard and screen-reader way to spin.
+ */
+export function Wheel({ segments, position, spinning, winnerId, onSpin, label, announcement, disabled, className }: WheelProps) {
+  const count = segments.length;
+  const [pos, setPos] = useState(() => position.get());
+  useMotionValueEvent(position, 'change', setPos);
+  const drag = useRef<{ startY: number; startPos: number; moved: number } | null>(null);
+  const interactive = !spinning && !disabled && count > 0;
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (!interactive) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    drag.current = { startY: e.clientY, startPos: position.get(), moved: 0 };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const dy = e.clientY - d.startY;
+    d.moved = Math.max(d.moved, Math.abs(dy));
+    position.set(d.startPos - dy / ROW); // dragging up rolls the rows up
+  };
+  const onPointerUp = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    if (d.moved > ROW / 2) onSpin();
+    else animate(position, Math.round(position.get()), { duration: 0.2, ease: 'easeOut' }); // settle on a row
+  };
+
+  const center = Math.round(pos);
+  const landed = !spinning && count > 0 && winnerId === segments[segmentAtCenter(pos, count)]!.id;
+
+  return (
+    <div className={cn('relative mx-auto w-full max-w-[26rem]', className)}>
+      <div
+        role="img"
+        aria-label={`${label}: ${count} option${count === 1 ? '' : 's'} shown${count ? ` — ${segments.map((s) => s.label).join(', ')}` : ''}`}
+        className={cn(
+          'relative touch-none overflow-hidden rounded-3xl bg-surface shadow-pop select-none',
+          interactive && 'cursor-grab active:cursor-grabbing',
+        )}
+        style={{ height: ROW * 5.75 }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
+        {/* The centre row's highlight bar. */}
+        <div
+          aria-hidden
+          className={cn(
+            'absolute inset-x-3 top-1/2 -translate-y-1/2 rounded-2xl bg-surface-3/70 transition-[background-color,box-shadow] duration-300',
+            landed && 'bg-accent-soft ring-2 ring-accent',
+          )}
+          style={{ height: ROW }}
+        />
+        <div aria-hidden className="absolute inset-0" style={{ perspective: 900, maskImage: FADE, WebkitMaskImage: FADE }}>
+          {count === 0 ? (
+            <p className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-muted">Nothing matches</p>
+          ) : (
+            Array.from({ length: SLOTS * 2 + 1 }, (_, i) => {
+              const row = center - SLOTS + i;
+              const angle = (row - pos) * STEP; // 0 at the centre, ±90 at the drum's top and bottom edges
+              if (Math.abs(angle) >= 90) return null;
+              const rad = (angle * Math.PI) / 180;
+              const item = segments[((row % count) + count) % count]!;
+              const isCenter = row === center;
+              return (
+                <div
+                  key={row}
+                  className={cn(
+                    'absolute inset-x-6 top-1/2 flex items-center justify-center gap-2 font-display text-lg font-semibold md:text-xl',
+                    isCenter && landed ? 'text-accent-soft-fg' : 'text-fg',
+                  )}
+                  style={{
+                    height: ROW,
+                    marginTop: -ROW / 2,
+                    transform: `translate3d(0, ${RADIUS * Math.sin(rad)}px, ${RADIUS * (Math.cos(rad) - 1)}px) rotateX(${-angle}deg)`,
+                    opacity: Math.cos(rad) * (1 - 0.45 * Math.min(1, Math.abs(row - pos))),
+                  }}
+                >
+                  {item.emoji && <span>{item.emoji}</span>}
+                  <span className="truncate">{item.label}</span>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {announcement}
+      </p>
+    </div>
+  );
+}

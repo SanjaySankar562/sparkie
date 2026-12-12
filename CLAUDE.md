@@ -1,0 +1,38 @@
+# Sparkie
+
+Mobile-first PWA that picks what to cook, order or watch. README.md has features, setup, env vars and deploy notes.
+
+## Commands
+
+- `npm run dev`: Vite (5173) and the API server (8787) together
+- `npm test`: Vitest, 16 files and 139 tests, all passing
+- Windows: run tests from an uppercase drive path (`D:\...`, as PowerShell gives). From a lowercase one (Git Bash `cd /d/...` gives `d:\...`) Vitest loads itself twice and every file fails with "failed to find the current suite".
+- `npm run typecheck`, `npm run build`, `npm start` (production server serving `dist/`)
+
+## Conventions
+
+- Vite 8 + React 19 + TypeScript (strict), Tailwind 4, radix-ui, motion, zustand. Server: Hono on Node ≥22.18 type-stripping.
+- Server code and any `src/` file it imports: erasable TypeScript only, explicit `.ts` imports, no `@/` alias.
+- Keys stay on the server. Never present sample data as live (the built-in movie list, typical order prices).
+- `useEffect` bodies need braces: newer Chrome returns a Promise from `scrollIntoView`, and an arrow that returns it crashes React ("destroy is not a function").
+- Every external integration is optional and must fail with a clear "not configured" state.
+
+## State (2026-12-12)
+
+- The picker is a vertical drum (`src/components/wheel-picker/`). The winner is chosen before the animation runs; the drum rolls to it. Spin sounds and confetti: `src/utils/celebrate.ts`.
+- Photo recognition was removed (2026-12-11).
+- The Cook catalog (`src/services/recipes/catalog.ts`) has 153 dishes. 25 were added on 2026-12-12 (millet, regional and Bengali dishes, plus a new `bengali` cuisine), all checked in the browser.
+- Every recipe's steps and description are written for Sparkie. Never copy recipe text from cookbooks or recipe sites, even free ones: dish names and ingredient lists may be used as reference only.
+- A new dish's `wiki` title must be the exact English Wikipedia article (for example `Machher jhol` and `Solkadhi`, not their common spellings), or the photo is missing.
+- The cooking plan labels the picked dish by its kind (Main, Snack, Dessert, Drink), not always "Main" (`src/features/cook/MealPlanView.tsx`).
+- Cloud sync merges with the cloud copy before uploading (`src/services/storage/merge.ts`). Never tested against a live Supabase project.
+- The service worker has never been tested in a real install.
+
+## Open items
+
+- Watch data comes from TMDB (tried Watchmode on 2026-12-11; its India data was far thinner, so it was removed). TMDB's free key is non-commercial: a commercial launch needs a TMDB agreement.
+- TMDB terms: add an approved TMDB logo and a credits section (the notice text is already on the Watch page).
+- TMDB terms: watchlist entries are kept longer than TMDB's 6-month limit on stored data.
+- Direct watch links (Streaming Availability API) are coded and tested against fake responses only: no key yet. Check its terms for attribution before launch.
+- The chat helper (Gemini, `src/features/chat/`) works with a real key (`SPARKIE_GEMINI_API`, a Windows user env var), tested live on 2026-12-11. The panel was checked in the browser on 2026-12-12: replies, pick cards, and links to Cook recipes and Order picks all work. Each dish's line for the bot lists its main ingredients (no spices or staples) within 160 characters (`src/services/chat/candidates.ts`). Ingredient names are the words the bot matches, so the millet flours are named "(sorghum millet)" and "(pearl millet)". On Gemini's free tier Google may use the chats; a public launch needs the paid tier or the notice kept.
+- `SettingsTab.tsx`: the "Remember my area" switch clears the area itself. That is redundant (the store already does it) but harmless.

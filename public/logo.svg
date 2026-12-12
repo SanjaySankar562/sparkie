@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Sparkie mark: a four-point sparkle woven from two ribbons, with a small star in the middle. -->
+  <defs>
+    <!-- The four-point star; the round stroke gives it soft tips. -->
+    <path id="star" d="M256 54 C280 160 344 226 458 256 C344 286 280 352 256 458 C232 352 168 286 54 256 C168 226 232 160 256 54 Z"/>
+    <linearGradient id="warm" gradientUnits="userSpaceOnUse" x1="256" y1="40" x2="256" y2="472">
+      <stop offset="0" stop-color="#FFD60A"/><stop offset=".28" stop-color="#FF8A3D"/>
+      <stop offset=".5" stop-color="#FF2D87"/><stop offset=".78" stop-color="#C13BD8"/><stop offset="1" stop-color="#8B3BF0"/>
+    </linearGradient>
+    <linearGradient id="cool" gradientUnits="userSpaceOnUse" x1="256" y1="40" x2="256" y2="472">
+      <stop offset="0" stop-color="#7C3AED"/><stop offset=".3" stop-color="#3B82F6"/>
+      <stop offset=".5" stop-color="#00E0FF"/><stop offset=".72" stop-color="#3B82F6"/><stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="core" gradientUnits="userSpaceOnUse" x1="172" y1="256" x2="340" y2="256">
+      <stop offset="0" stop-color="#FFD60A"/><stop offset=".55" stop-color="#FF9A2E"/><stop offset="1" stop-color="#FF6B4A"/>
+    </linearGradient>
+    <!-- The right-hand ribbon: everything right of the seam that runs top to bottom. -->
+    <clipPath id="right">
+      <path d="M284 0 H512 V512 H226 C230 440 242 380 256 334 V178 C270 140 280 105 286 70 Z"/>
+    </clipPath>
+  </defs>
+  <use href="#star" fill="url(#warm)" stroke="url(#warm)" stroke-width="44" stroke-linejoin="round"/>
+  <g clip-path="url(#right)">
+    <use href="#star" fill="url(#cool)" stroke="url(#cool)" stroke-width="44" stroke-linejoin="round"/>
+  </g>
+  <path d="M256 176 C270 220 296 244 340 256 C296 268 270 292 256 336 C242 292 216 268 172 256 C216 244 242 220 256 176 Z"
+        fill="url(#core)" stroke="url(#core)" stroke-width="14" stroke-linejoin="round"/>
+</svg>

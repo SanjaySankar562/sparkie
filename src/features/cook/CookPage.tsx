@@ -1,0 +1,156 @@
+import { useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
+import { Dices, RotateCcw } from 'lucide-react';
+import { PICKABLE_RECIPES, getRecipe } from '@/services/recipes/catalog';
+import { countActiveCookFilters, filterRecipes } from '@/services/recipes/filter';
+import { rankByInventory } from '@/services/ingredients/inventory';
+import { recentIds, useStore } from '@/services/storage/store';
+import { Wheel } from '@/components/wheel-picker/Wheel';
+import { useWheelPicker } from '@/components/wheel-picker/useWheelPicker';
+import { PickerLayout } from '@/components/filters/PickerLayout';
+import { ErrorBoundary } from '@/components/shared/Errors';
+import { Segmented } from '@/components/ui/choice';
+import { Button } from '@/components/ui/button';
+import { Card, EmptyState } from '@/components/ui/primitives';
+import { useMediaQuery } from '@/hooks/useAppChrome';
+import { COOK_TAGS, MEAL_SLOT_LABEL, mealSlot, mealWeight } from '@/utils/moment';
+import { balanceBy } from '@/utils/picker';
+import { CookFiltersPanel, cookFilterSummary } from './CookFiltersPanel';
+import { CookResult } from './CookResult';
+import { MatchList, PantryEditor } from './IngredientsMode';
+
+type Mode = 'wheel' | 'ingredients';
+
+export default function CookPage() {
+  const [params, setParams] = useSearchParams();
+  const modeParam = params.get('mode');
+  const mode: Mode = modeParam === 'ingredients' ? modeParam : 'wheel';
+  const filters = useStore((s) => s.cookFilters);
+  const exclusions = useStore((s) => s.exclusions);
+  const history = useStore((s) => s.history);
+  const pantry = useStore((s) => s.pantry);
+  const allowRepeats = useStore((s) => s.settings.allowRepeats);
+  const timeAware = useStore((s) => s.settings.timeAware);
+  const addHistory = useStore((s) => s.addHistory);
+  const resetFilters = useStore((s) => s.resetFilters);
+  const saveDefaults = useStore((s) => s.saveDefaults);
+  const sideBySide = useMediaQuery('(min-width: 1536px)');
+  const resultRef = useRef<HTMLDivElement>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const pool = useMemo(() => filterRecipes(PICKABLE_RECIPES, filters, exclusions), [filters, exclusions]);
+  const matches = useMemo(() => rankByInventory(pool, new Set(pantry)), [pool, pantry]);
+  const wheelPool = useMemo(() => (mode === 'wheel' ? pool : matches.slice(0, 12).map((m) => m.recipe)), [mode, pool, matches]);
+  const items = useMemo(() => wheelPool.map((r) => ({ id: r.id, label: r.name, emoji: r.emoji })), [wheelPool]);
+  const recent = useMemo(() => recentIds(history, 'cook'), [history]);
+
+  const showResult = (id: string) => {
+    setSelectedId(id);
+    if (!sideBySide) requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+
+  // Read the clock on each render, so the lean follows the time while the app stays open.
+  const slot = mealSlot();
+  const lean = timeAware ? `${MEAL_SLOT_LABEL[slot]}: dishes for it are more likely` : null;
+  // Most dishes are veg: give each diet the same share of spins.
+  const balance = useMemo(() => balanceBy(items, (w) => getRecipe(w.id)?.diet), [items]);
+  const picker = useWheelPicker(items, {
+    recentIds: recent,
+    allowRepeats,
+    weight: (w) => balance(w) * (timeAware ? mealWeight(getRecipe(w.id)?.occasions ?? [], COOK_TAGS[slot]) : 1),
+    onPicked: (w) => {
+      addHistory({ kind: 'cook', refId: w.id, title: w.label, emoji: w.emoji });
+      showResult(w.id);
+    },
+  });
+
+  const selected = selectedId ? getRecipe(selectedId) : undefined;
+  const match = mode === 'ingredients' && selected ? matches.find((m) => m.recipe.id === selected.id) : undefined;
+  const spinning = picker.phase === 'spinning';
+  const cta = mode === 'ingredients' ? 'Pick from my ingredients' : 'Pick My Dish';
+
+  return (
+    <PickerLayout
+      title="Cook something"
+      subtitle="Set the mood, spin the wheel, get a dish — with sides that go with it."
+      filters={<CookFiltersPanel />}
+      filterCount={countActiveCookFilters(filters)}
+      filterSummary={cookFilterSummary(filters)}
+      onReset={() => resetFilters('cook')}
+      onSaveDefaults={() => saveDefaults('cook')}
+      above={
+        <div className="mb-6 space-y-4">
+          <Segmented
+            label="How to pick"
+            value={mode}
+            onChange={(m) => {
+              setParams(m === 'wheel' ? {} : { mode: m }, { replace: true, preventScrollReset: true });
+              setSelectedId(null);
+            }}
+            options={[
+              { value: 'wheel', label: 'Spin from filters', emoji: '🎡' },
+              { value: 'ingredients', label: 'Use my ingredients', emoji: '🧺' },
+            ]}
+          />
+          {mode === 'ingredients' && (
+            <Card className="p-4 md:p-5">
+              <PantryEditor />
+            </Card>
+          )}
+        </div>
+      }
+      wheel={
+        <>
+          <Wheel
+            label="Dish wheel"
+            segments={picker.segments}
+            position={picker.position}
+            spinning={spinning}
+            winnerId={picker.winner?.id}
+            onSpin={() => void picker.spin()}
+            announcement={picker.announcement}
+          />
+          <Button size="xl" className="w-full max-w-[26rem]" onClick={() => void picker.spin()} disabled={spinning || items.length === 0}>
+            <Dices /> {spinning ? 'Spinning…' : cta}
+          </Button>
+          {lean && <p className="text-center text-xs text-subtle">{lean}</p>}
+          <p className="text-center text-sm text-muted" aria-live="polite">
+            {mode === 'wheel'
+              ? `${pool.length} dish${pool.length === 1 ? '' : 'es'} match${pool.length === 1 ? 'es' : ''} your filters${pool.length > 12 ? ' — the wheel shows 12, but any of them can win' : ''}.`
+              : pantry.length
+                ? `The wheel holds your ${Math.min(12, matches.length)} best match${matches.length === 1 ? '' : 'es'}.`
+                : 'Add ingredients above to fill the wheel.'}
+          </p>
+          {mode === 'wheel' && pool.length === 0 && (
+            <EmptyState
+              emoji="🍽️"
+              title="No dishes match these filters"
+              action={
+                <Button variant="outline" onClick={() => resetFilters('cook')}>
+                  <RotateCcw /> Reset filters
+                </Button>
+              }
+            >
+              Try removing a filter or two — for example cuisine or time.
+            </EmptyState>
+          )}
+        </>
+      }
+      result={
+        <div ref={resultRef} className="scroll-mt-20 space-y-6">
+          <ErrorBoundary label="the result">
+            {selected ? (
+              <CookResult recipe={selected} spinning={spinning} onSpinAgain={() => void picker.spin()} match={match} />
+            ) : mode === 'wheel' ? (
+              <EmptyState emoji="🎡" title="Your dish will appear here">
+                Spin the wheel. You’ll get the dish, the sides that go with it, a combined ingredient list and a cooking plan.
+              </EmptyState>
+            ) : null}
+            {mode === 'ingredients' && <MatchList matches={matches} selectedId={selectedId ?? undefined} onSelect={(m) => showResult(m.recipe.id)} />}
+          </ErrorBoundary>
+        </div>
+      }
+    />
+  );
+}
+
