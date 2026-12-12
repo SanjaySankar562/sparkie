@@ -138,6 +138,13 @@ describe('title details with direct links', () => {
     expect(await res.json()).not.toHaveProperty('links');
   });
 
+  it('skips the links lookup for links=0 (watchlist refresh)', async () => {
+    const lookup = vi.fn(async () => [{ service: 'Netflix', url: 'https://www.netflix.com/title/5' }]);
+    const res = await createApp(env, { tmdb, places: null, links: { links: lookup } }).request('/api/watch/title/movie/5?region=IN&links=0');
+    expect(res.status).toBe(200);
+    expect(lookup).not.toHaveBeenCalled();
+  });
+
   it('still returns the details when the links service fails', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const links = { links: async () => Promise.reject(new Error('quota used up')) };

@@ -107,7 +107,7 @@ Sign-in is an email magic link. Changes are synced 1.5 s after they happen. Befo
 
 ```bash
 npm run typecheck   # tsc -b: app, server and config projects
-npm test            # vitest: 16 files, 149 tests
+npm test            # vitest: 17 files, 153 tests
 ```
 
 The tests cover:

@@ -221,7 +221,8 @@ export function createApp(env: ServerEnv, deps: AppDeps = {}) {
     const q = parse(Schemas.title, { media: c.req.param('media'), id: c.req.param('id'), region: c.req.query('region') ?? 'IN' });
     // Links are a bonus: if that service fails or the hourly cap is reached, the details still come
     // back and the app falls back to a search link.
-    const askLinks = links !== null && linksTotal('all');
+    // links=0: the app is only refreshing saved data, so don't spend a lookup.
+    const askLinks = links !== null && c.req.query('links') !== '0' && linksTotal('all');
     const [details, direct] = await Promise.all([
       tmdb.details(q.media, q.id, q.region),
       askLinks

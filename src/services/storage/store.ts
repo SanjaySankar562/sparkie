@@ -36,6 +36,8 @@ export interface ShoppingItem {
 export interface WatchlistItem {
   title: WatchTitle;
   addedAt: number;
+  /** When the title's TMDB data was last fetched; missing means addedAt. */
+  fetchedAt?: number;
   watched: boolean;
 }
 
@@ -126,6 +128,8 @@ interface Actions {
   clearShopping: (onlyChecked: boolean) => void;
   toggleWatchlist: (title: WatchTitle) => void;
   setWatched: (id: string, watched: boolean) => void;
+  /** Swap in fresh (or stripped) data for a saved title, keeping its place and watched mark. */
+  setWatchTitle: (title: WatchTitle, fetchedAt: number) => void;
   toggleRestaurant: (r: Omit<FavoriteRestaurant, 'addedAt'>) => void;
   addHistory: (e: Omit<HistoryEntry, 'at'>) => void;
   clearHistory: () => void;
@@ -185,6 +189,8 @@ export const useStore = create<StoreState>()(
               : [{ title, addedAt: Date.now(), watched: false }, ...s.watchlist],
           })),
         setWatched: (id, watched) => update((s) => ({ watchlist: s.watchlist.map((w) => (w.title.id === id ? { ...w, watched } : w)) })),
+        setWatchTitle: (title, fetchedAt) =>
+          update((s) => ({ watchlist: s.watchlist.map((w) => (w.title.id === title.id ? { ...w, title, fetchedAt } : w)) })),
         toggleRestaurant: (r) =>
           update((s) => ({
             restaurants: s.restaurants.some((x) => x.id === r.id)
