@@ -3,11 +3,15 @@ import { Eye, EyeOff, ExternalLink, Heart, Trash2 } from 'lucide-react';
 import { getRecipe } from '@/services/recipes/catalog';
 import { getOrderItem } from '@/services/restaurants/order-catalog';
 import { justWatchSearchUrl, regionConfig } from '@/services/streaming/regions';
-import { useStore } from '@/services/storage/store';
+import { useStore, type FavoriteRestaurant } from '@/services/storage/store';
 import { Button } from '@/components/ui/button';
 import { Badge, EmptyState, SectionTitle } from '@/components/ui/primitives';
 import { Poster } from '@/features/watch/WatchResult';
 import { cn } from '@/utils/cn';
+
+// Google Maps opens the exact place from its id; the query is only a fallback label.
+const placeUrl = (r: FavoriteRestaurant) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.dish)}&query_place_id=${encodeURIComponent(r.id)}`;
 
 export function SavedTab() {
   const favorites = useStore((s) => s.favorites);
@@ -94,16 +98,12 @@ export function SavedTab() {
             {restaurants.map((r) => (
               <li key={r.id} className="flex items-center gap-3 p-3">
                 <div className="min-w-0 flex-1">
-                  {r.mapsUrl ? (
-                    <a href={r.mapsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline">
-                      {r.name} <ExternalLink className="inline size-3" aria-hidden />
-                    </a>
-                  ) : (
-                    <span className="font-semibold">{r.name}</span>
-                  )}
-                  {r.address && <p className="truncate text-xs text-muted">{r.address}</p>}
+                  <a href={placeUrl(r)} target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline">
+                    {r.dish} place <ExternalLink className="inline size-3" aria-hidden />
+                  </a>
+                  <p className="text-xs text-muted">Opens in Google Maps · saved {new Date(r.addedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</p>
                 </div>
-                <Button variant="ghost" size="icon-sm" aria-label={`Remove ${r.name}`} onClick={() => toggleRestaurant(r)}>
+                <Button variant="ghost" size="icon-sm" aria-label={`Remove ${r.dish} place`} onClick={() => toggleRestaurant(r)}>
                   <Trash2 />
                 </Button>
               </li>

@@ -4,7 +4,13 @@ import { createTmdb } from './tmdb.ts';
 import { createGooglePlaces } from './places-google.ts';
 import { createStreamingLinks } from './streaming-links.ts';
 import { createGemini } from './gemini.ts';
+import { createSupabaseAccounts } from './accounts-supabase.ts';
 import { DEFAULT_WATCH_FILTERS } from '../../src/services/streaming/discover.ts';
+
+// The Supabase admin client, faked: getUser says whose token it is, deleteUser removes them.
+const getUser = vi.fn();
+const deleteUser = vi.fn(async () => ({ error: null }));
+vi.mock('@supabase/supabase-js', () => ({ createClient: () => ({ auth: { getUser, admin: { deleteUser } } }) }));
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const urlOf = (input: unknown) => new URL(input instanceof Request ? input.url : String(input));
@@ -171,5 +177,26 @@ describe('Gemini chat adapter', () => {
     await expect(createGemini('k', (async () => json({}, 429)) as typeof fetch).chat([{ role: 'user', text: 'hi' }], candidates)).rejects.toMatchObject({ status: 429, code: 'chat_quota' });
     const badKey = (async () => json({ error: { status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } }, 400)) as typeof fetch;
     await expect(createGemini('k', badKey).chat([{ role: 'user', text: 'hi' }], candidates)).rejects.toMatchObject({ status: 503, code: 'chat_auth' });
+  });
+});
+
+describe('Supabase accounts adapter', () => {
+  const accounts = createSupabaseAccounts('https://x.supabase.co', 'secret');
+
+  it('never deletes anyone for a token Supabase rejects', async () => {
+    deleteUser.mockClear();
+    getUser.mockResolvedValue({ data: { user: null }, error: { status: 401, message: 'invalid JWT' } });
+    await expect(accounts.deleteAccount('forged')).rejects.toMatchObject({ status: 401, code: 'unauthorized' });
+    getUser.mockResolvedValue({ data: { user: null }, error: { status: 500, message: 'down' } });
+    await expect(accounts.deleteAccount('any')).rejects.toMatchObject({ status: 502 });
+    expect(deleteUser).not.toHaveBeenCalled();
+  });
+
+  it('deletes exactly the user the token belongs to', async () => {
+    deleteUser.mockClear();
+    getUser.mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null });
+    await accounts.deleteAccount('good');
+    expect(getUser).toHaveBeenLastCalledWith('good');
+    expect(deleteUser).toHaveBeenCalledExactlyOnceWith('user-1');
   });
 });

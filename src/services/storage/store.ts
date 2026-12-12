@@ -41,11 +41,12 @@ export interface WatchlistItem {
   watched: boolean;
 }
 
+/** Google's terms let apps keep a place's id but not its name or address, so that's all we store. */
 export interface FavoriteRestaurant {
+  /** Google's place id. */
   id: string;
-  name: string;
-  address?: string;
-  mapsUrl?: string;
+  /** The dish it was found for: our own words, shown in place of the restaurant's name. */
+  dish: string;
   addedAt: number;
 }
 
@@ -253,6 +254,8 @@ export function mergeWithInitial(saved: Partial<UserData> | undefined): UserData
     ...s,
     settings: { ...INITIAL_DATA.settings, ...s.settings },
     favorites: { ...INITIAL_DATA.favorites, ...s.favorites },
+    // Older saves also held Google's name and address: drop them on load (the cloud copy loses them at its next sync of a change).
+    restaurants: (s.restaurants ?? []).map(({ id, dish, addedAt }) => ({ id, dish: dish ?? 'Saved restaurant', addedAt })),
     exclusions: { ...INITIAL_DATA.exclusions, ...s.exclusions },
     cookFilters: { ...DEFAULT_COOK_FILTERS, ...s.cookFilters },
     orderFilters: { ...DEFAULT_ORDER_FILTERS, ...s.orderFilters },

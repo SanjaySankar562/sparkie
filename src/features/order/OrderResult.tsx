@@ -240,7 +240,7 @@ function Restaurants({ item, area, coords }: { item: OrderItem; area: string; co
                     size="icon-sm"
                     aria-pressed={isSaved}
                     aria-label={isSaved ? `Remove ${r.name} from favourites` : `Save ${r.name} to favourites`}
-                    onClick={() => toggleRestaurant({ id: r.id, name: r.name, address: r.address, mapsUrl: r.mapsUrl })}
+                    onClick={() => toggleRestaurant({ id: r.id, dish: item.name })}
                   >
                     <Heart className={cn(isSaved && 'fill-current text-accent')} />
                   </Button>
