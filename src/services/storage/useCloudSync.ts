@@ -76,7 +76,7 @@ async function sync(userId: string) {
   }
 }
 
-// Exported for tests; the app starts sync through useCloudSync.
+// The app starts sync through useCloudSync; Settings restarts it when a delete fails.
 export function start(userId: string) {
   stopCloudSync();
   const unsubscribe = useStore.subscribe((s, prev) => {
@@ -91,12 +91,18 @@ export function start(userId: string) {
   active.queue = active.queue.then(() => sync(userId));
 }
 
-/** Stop syncing right away. Call before signing out so nothing more is uploaded. */
-export function stopCloudSync() {
-  if (!active) return;
+/**
+ * Stop syncing right away. Call before signing out so nothing more is uploaded. The promise
+ * settles once a sync already running has finished: await it before deleting the cloud copy,
+ * or that sync's upload could land after the delete and bring the copy back.
+ */
+export function stopCloudSync(): Promise<void> {
+  if (!active) return Promise.resolve();
+  const running = active.queue;
   clearTimeout(active.timer);
   active.unsubscribe();
   active = null;
+  return running;
 }
 
 /** Keeps the signed-in user's data in Supabase. Does nothing when cloud sync isn't configured. */

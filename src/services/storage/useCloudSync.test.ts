@@ -15,8 +15,8 @@ async function syncAs(userId: string) {
   await vi.waitFor(() => expect(useAuth.getState().lastSyncedAt).toBeDefined());
 }
 
-afterEach(() => {
-  stopCloudSync();
+afterEach(async () => {
+  await stopCloudSync();
   localStorage.clear();
   useAuth.setState({ lastSyncedAt: undefined });
   vi.mocked(pushState).mockClear();
@@ -67,5 +67,23 @@ describe('cloud sync', () => {
     await syncAs('B');
     expect(favs()).toEqual([]);
     expect(vi.mocked(pushState).mock.calls[0]![1].favorites.recipes).toEqual([]);
+  });
+
+  it('stopping waits for an upload in flight, so it cannot bring back a cloud copy deleted next', async () => {
+    useStore.getState().resetAll();
+    vi.mocked(pullState).mockResolvedValue(null);
+    let finishUpload!: () => void;
+    vi.mocked(pushState).mockImplementationOnce(() => new Promise<void>((resolve) => (finishUpload = resolve)));
+    start('A');
+    await vi.waitFor(() => expect(pushState).toHaveBeenCalled());
+
+    let stopped = false;
+    const stopping = stopCloudSync().then(() => (stopped = true));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(stopped).toBe(false); // the upload is still running: deleting now would race it
+
+    finishUpload();
+    await stopping;
+    expect(stopped).toBe(true);
   });
 });

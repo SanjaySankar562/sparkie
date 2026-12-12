@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { DELIVERY_PLATFORMS, type PlatformId } from '@/services/restaurants/platforms';
 import { REGIONS, regionConfig } from '@/services/streaming/regions';
 import { cloudConfigured, deleteAccount, deleteCloudData, sendMagicLink, signOut } from '@/services/storage/cloud';
-import { forgetSyncStamps, stopCloudSync, useAuth } from '@/services/storage/useCloudSync';
+import { forgetSyncStamps, start, stopCloudSync, useAuth } from '@/services/storage/useCloudSync';
 import { pickData, useStore, type Theme } from '@/services/storage/store';
 import { isIos, isStandalone, useInstallPrompt } from '@/hooks/useAppChrome';
 import { useHealth } from '@/hooks/useHealth';
@@ -52,10 +52,17 @@ function AccountCard() {
   const fullDelete = useHealth()?.accounts === true;
 
   const removeFromCloud = async () => {
+    const userId = auth.userId!;
+    // Stop syncing and wait for an upload in flight first, or it could bring the copy back after the delete.
+    await stopCloudSync();
     try {
-      if (fullDelete) await deleteAccount();
-      else await deleteCloudData(auth.userId!);
-      stopCloudSync();
+      try {
+        if (fullDelete) await deleteAccount();
+        else await deleteCloudData(userId);
+      } catch (err) {
+        start(userId); // nothing was deleted, so keep syncing
+        throw err;
+      }
       await signOut();
       forgetSyncStamps();
       toast.success(fullDelete ? 'Your account and cloud copy were deleted. Data on this device is kept.' : 'Your cloud copy was deleted. Data on this device is kept.');
