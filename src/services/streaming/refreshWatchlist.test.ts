@@ -52,6 +52,29 @@ describe('refreshWatchlist', () => {
     expect(list()[0].watched).toBe(true);
   });
 
+  it('without a TMDB key, strips every old title over two starts instead of the same 20 each time', async () => {
+    const old = Array.from({ length: 21 }, (_, i) => saved(movie(i + 1, 'old'), NOW - KEEP_LIMIT - 1 - i));
+    useStore.setState({ watchlist: old });
+    vi.mocked(api).mockRejectedValue(new ApiError('Not configured', 503, 'not_configured'));
+
+    await refreshWatchlist(NOW);
+    expect(list().filter((w) => w.title.overview === 'old')).toHaveLength(1);
+
+    vi.mocked(api).mockClear();
+    await refreshWatchlist(NOW + 1000);
+    expect(api).toHaveBeenCalledTimes(1);
+    expect(list().every((w) => w.title.overview === '')).toBe(true);
+  });
+
+  it('keeps the data through a passing TMDB outage', async () => {
+    useStore.setState({ watchlist: [saved(movie(1, 'old'), NOW - KEEP_LIMIT - 1)] });
+    vi.mocked(api).mockRejectedValue(new ApiError('Unavailable', 502, 'movies_unavailable'));
+
+    await refreshWatchlist(NOW);
+
+    expect(list()[0].title.overview).toBe('old');
+  });
+
   it('keeps everything when offline, to try again later', async () => {
     useStore.setState({ watchlist: [saved(movie(1, 'old'), NOW - KEEP_LIMIT - 1)] });
     vi.mocked(api).mockRejectedValue(new ApiError('Offline', 0, 'offline'));

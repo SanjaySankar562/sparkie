@@ -25,15 +25,20 @@ function strip(t: WatchTitle): WatchTitle {
 /** Re-fetch saved TMDB titles before they turn 6 months old; past that, drop what can't be refreshed. */
 export async function refreshWatchlist(now = Date.now()): Promise<void> {
   const { watchlist, settings, setWatchTitle } = useStore.getState();
-  const stale = watchlist.filter((w) => w.title.source === 'tmdb' && w.title.tmdbId && age(w, now) > REFRESH_AFTER).slice(0, PER_RUN);
+  const stale = watchlist
+    .filter((w) => w.title.source === 'tmdb' && w.title.tmdbId && age(w, now) > REFRESH_AFTER)
+    .sort((a, b) => age(b, now) - age(a, now)) // oldest first, so those past the limit are never left behind
+    .slice(0, PER_RUN);
   for (const w of stale) {
     try {
       const d = await api<WatchDetails>(`/api/watch/title/${w.title.media}/${w.title.tmdbId}?region=${settings.region}&links=0`);
       setWatchTitle(toTitle(d), now);
     } catch (err) {
-      // Offline, server down or busy: try again next time, keep what's there.
-      if (err instanceof ApiError && (err.status === 0 || err.status === 429)) return;
-      if (age(w, now) > KEEP_LIMIT) setWatchTitle(strip(w.title), w.fetchedAt ?? w.addedAt);
+      // Offline, busy or a passing outage: try again next time, keep what's there.
+      // 503 is not passing: it's what the server says when it has no TMDB key.
+      if (err instanceof ApiError && (err.status === 0 || err.status === 429 || (err.status >= 500 && err.status !== 503))) return;
+      // Stamped now, so a stripped title waits like a fresh one instead of blocking the rest every start.
+      if (age(w, now) > KEEP_LIMIT) setWatchTitle(strip(w.title), now);
     }
   }
 }
