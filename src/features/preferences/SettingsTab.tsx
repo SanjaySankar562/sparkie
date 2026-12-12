@@ -258,7 +258,7 @@ export function SettingsTab() {
           label="Remember my delivery area"
           hint={settings.rememberArea && settings.deliveryArea ? `Saved: “${settings.deliveryArea}”` : 'Only the text you type. Your device location is never saved.'}
           checked={settings.rememberArea}
-          onCheckedChange={(rememberArea) => setSettings(rememberArea ? { rememberArea } : { rememberArea, deliveryArea: '' })}
+          onCheckedChange={(rememberArea) => setSettings({ rememberArea })}
         />
       </Card>
       <AccountCard />

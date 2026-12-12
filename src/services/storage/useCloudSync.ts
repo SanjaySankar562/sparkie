@@ -34,12 +34,14 @@ function lastSynced(userId: string): number | null {
 const OWNER_KEY = 'pickforme:owner';
 
 /**
- * Call after erasing this device. Forgets when each account last synced here, so the next
- * sign-in treats the device as new: it takes the account's cloud copy instead of uploading
- * the empty device over it.
+ * Call after erasing this device or deleting the account. Forgets when each account last synced
+ * here and which account owned the data, so the next sign-in treats the device as new: it takes
+ * the account's cloud copy instead of uploading the empty device over it, and a new account
+ * keeps the data that was on the device.
  */
 export function forgetSyncStamps() {
   for (const k of Object.keys(localStorage)) if (k.startsWith(SYNCED_PREFIX)) localStorage.removeItem(k);
+  localStorage.removeItem(OWNER_KEY);
 }
 
 /**

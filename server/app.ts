@@ -32,6 +32,9 @@ const REQUESTS_PER_MINUTE = 120;
 // Chat messages: each one costs Gemini quota (or money, on the paid tier).
 const CHAT_PER_HOUR = 30;
 const CHAT_TOTAL_PER_HOUR = 500;
+// Direct streaming links, all clients together: the free plan is 1,000 calls a month, so one
+// visitor stepping through title ids mustn't use it up. Past this, titles fall back to search links.
+const LINKS_TOTAL_PER_HOUR = 40;
 // Account deletions: a person needs one; this only bounds calls to Supabase's admin API.
 const ACCOUNT_DELETES_PER_HOUR = 10;
 const REGION_CODES = REGIONS.map((r) => r.code) as [string, ...string[]];
@@ -163,6 +166,7 @@ export function createApp(env: ServerEnv, deps: AppDeps = {}) {
   const chatLimit = rateLimiter(CHAT_PER_HOUR, 3_600_000);
   const chatTotal = rateLimiter(CHAT_TOTAL_PER_HOUR, 3_600_000);
   const deleteLimit = rateLimiter(ACCOUNT_DELETES_PER_HOUR, 3_600_000);
+  const linksTotal = rateLimiter(LINKS_TOTAL_PER_HOUR, 3_600_000);
 
   const app = new Hono();
 
@@ -215,13 +219,17 @@ export function createApp(env: ServerEnv, deps: AppDeps = {}) {
   app.get('/api/watch/title/:media/:id', async (c) => {
     if (!tmdb) throw notConfigured('Movie & series search');
     const q = parse(Schemas.title, { media: c.req.param('media'), id: c.req.param('id'), region: c.req.query('region') ?? 'IN' });
-    // Links are a bonus: if that service fails, the details still come back and the app falls back to a search link.
+    // Links are a bonus: if that service fails or the hourly cap is reached, the details still come
+    // back and the app falls back to a search link.
+    const askLinks = links !== null && linksTotal('all');
     const [details, direct] = await Promise.all([
       tmdb.details(q.media, q.id, q.region),
-      links?.links(q.media, q.id, q.region).catch((err: unknown) => {
-        console.warn('Streaming links failed:', err instanceof Error ? err.message : err);
-        return undefined;
-      }),
+      askLinks
+        ? links.links(q.media, q.id, q.region).catch((err: unknown) => {
+            console.warn('Streaming links failed:', err instanceof Error ? err.message : err);
+            return undefined;
+          })
+        : undefined,
     ]);
     return c.json(direct ? { ...details, links: direct } : details);
   });

@@ -36,7 +36,6 @@ export const MOODS = [
   { id: 'inspiring', label: 'Inspiring', emoji: '✨', genres: ['documentary', 'drama'] },
 ] as const satisfies readonly { id: string; label: string; emoji: string; genres: readonly WatchGenreId[] }[];
 
-export type MoodId = (typeof MOODS)[number]['id'];
 
 const GENRE_BY_ID = new Map<string, WatchGenre>(WATCH_GENRES.map((g) => [g.id, g]));
 

@@ -128,6 +128,16 @@ describe('title details with direct links', () => {
     expect(await res.json()).toMatchObject({ title: 'Film', links: [{ service: 'Netflix' }] });
   });
 
+  it('stops asking for links once all visitors together reach the hourly cap', async () => {
+    const lookup = vi.fn(async () => [{ service: 'Netflix', url: 'https://www.netflix.com/title/5' }]);
+    const app = createApp(env, { tmdb, places: null, links: { links: lookup } });
+    for (let i = 0; i < 41; i++) await app.request(`/api/watch/title/movie/${i + 1}?region=IN`);
+    expect(lookup).toHaveBeenCalledTimes(40);
+    const res = await app.request('/api/watch/title/movie/99?region=IN');
+    expect(res.status).toBe(200);
+    expect(await res.json()).not.toHaveProperty('links');
+  });
+
   it('still returns the details when the links service fails', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const links = { links: async () => Promise.reject(new Error('quota used up')) };

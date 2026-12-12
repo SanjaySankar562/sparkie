@@ -47,6 +47,18 @@ describe('cloud sync', () => {
     expect(localStorage.getItem('pickforme:owner')).toBe('B');
   });
 
+  it('after deleting the account, a new sign-up keeps the data on this device', async () => {
+    useStore.getState().resetAll();
+    localStorage.setItem('pickforme:owner', 'A');
+    useStore.getState().toggleFavoriteRecipe('idli');
+    forgetSyncStamps(); // what "Delete my account" does
+    vi.mocked(pullState).mockResolvedValue(null);
+
+    await syncAs('B'); // same person, new account id
+    expect(favs()).toEqual(['idli']);
+    expect(vi.mocked(pushState).mock.calls[0]![1].favorites.recipes).toEqual(['idli']);
+  });
+
   it('starts a new account empty instead of uploading the previous account’s data', async () => {
     localStorage.setItem('pickforme:owner', 'A');
     useStore.getState().toggleFavoriteRecipe('idli');
