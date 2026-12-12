@@ -48,11 +48,14 @@ function AccountCard() {
   const [sending, setSending] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Blocks a second tap: it would fail on the deleted account and turn sync back on.
+  const [deleting, setDeleting] = useState(false);
   // With the server's admin key the whole account goes; without it, only the synced data.
   const fullDelete = useHealth()?.accounts === true;
 
   const removeFromCloud = async () => {
     const userId = auth.userId!;
+    setDeleting(true);
     // Stop syncing and wait for an upload in flight first, or it could bring the copy back after the delete.
     await stopCloudSync();
     try {
@@ -70,6 +73,7 @@ function AccountCard() {
       toast.error(err instanceof Error ? err.message : 'Couldn’t delete it. Try again.');
     }
     setConfirmDelete(false);
+    setDeleting(false);
   };
 
   if (!cloudConfigured) {
@@ -142,8 +146,8 @@ function AccountCard() {
               <LogOut /> Sign out
             </Button>
             {confirmDelete ? (
-              <Button variant="danger" onClick={removeFromCloud}>
-                <Trash2 /> {fullDelete ? 'Confirm: delete account and cloud copy' : 'Confirm: delete cloud copy'}
+              <Button variant="danger" onClick={removeFromCloud} disabled={deleting}>
+                <Trash2 /> {deleting ? 'Deleting…' : fullDelete ? 'Confirm: delete account and cloud copy' : 'Confirm: delete cloud copy'}
               </Button>
             ) : (
               <Button variant="ghost" onClick={() => setConfirmDelete(true)}>
