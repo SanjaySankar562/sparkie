@@ -14,6 +14,8 @@ export interface ServerEnv {
   accounts: { url: string; secretKey: string } | null;
   /** Trust X-Forwarded-For for client IPs (only behind a proxy you control). */
   trustProxy: boolean;
+  /** A header your host sets to the visitor's IP (Render: True-Client-Ip). Wins over X-Forwarded-For. */
+  clientIpHeader?: string;
   /** Extra origins the browser may connect to (the Supabase project, if any). */
   connectOrigins: string[];
 }
@@ -51,6 +53,7 @@ export function readEnv(e: NodeJS.ProcessEnv = process.env): ServerEnv {
     gemini: geminiKey ? { apiKey: geminiKey } : null,
     accounts: supabase && supabaseSecret ? { url: supabase, secretKey: supabaseSecret } : null,
     trustProxy: blank(e.TRUST_PROXY) === 'true',
+    clientIpHeader: blank(e.CLIENT_IP_HEADER),
     connectOrigins: supabase ? [new URL(supabase).origin] : [],
   };
 }

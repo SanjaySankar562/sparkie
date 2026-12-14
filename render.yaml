@@ -1,0 +1,30 @@
+# Render Blueprint: one free web service running the API and serving the built app.
+# Keys are set in Render's dashboard (sync: false), never in this file.
+services:
+  - type: web
+    name: sparkie
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.18.0"
+      - key: CLIENT_IP_HEADER
+        value: true-client-ip
+      - key: TMDB_READ_TOKEN
+        sync: false
+      - key: SPARKIE_GEMINI_API
+        sync: false
+      - key: STREAMING_AVAILABILITY_API_KEY
+        sync: false
+      - key: GOOGLE_PLACES_API_KEY
+        sync: false
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false

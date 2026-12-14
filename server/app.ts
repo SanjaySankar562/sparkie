@@ -149,6 +149,9 @@ export function createApp(env: ServerEnv, deps: AppDeps = {}) {
 
   // The client's rate-limit key: its IPv4 address, or its IPv6 block (see rateKey).
   const ipOf = (c: Context): string => {
+    // Only for a header the host itself sets: a visitor could write any other one.
+    const hostSays = env.clientIpHeader && c.req.header(env.clientIpHeader)?.trim();
+    if (hostSays) return rateKey(hostSays);
     if (env.trustProxy) {
       // The last entry is the one your proxy added; earlier entries come from the client and can be faked.
       const xff = c.req.header('x-forwarded-for');

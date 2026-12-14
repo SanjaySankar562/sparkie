@@ -84,6 +84,20 @@ describe('rate limits behind a proxy', () => {
     expect((await from('192.0.2.1')).status).toBe(429);
   });
 
+  it('counts clients by the host header named in CLIENT_IP_HEADER (Render)', async () => {
+    const own = createApp(readEnv({ CLIENT_IP_HEADER: 'true-client-ip' }), { tmdb: null, places: { search } });
+    const from = (ip: string, xff: string) =>
+      own.request('/api/restaurants/search', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'true-client-ip': ip, 'x-forwarded-for': xff },
+        body: JSON.stringify({ dish: 'Dosa', area: 'Chennai' }),
+      });
+    // A new X-Forwarded-For each time doesn't help: the host's header says it's the same visitor.
+    for (let i = 0; i < PLACES_PER_HOUR; i++) expect((await from('203.0.113.50', `10.1.0.${i}`)).status).toBe(200);
+    expect((await from('203.0.113.50', '10.1.9.9')).status).toBe(429);
+    expect((await from('203.0.113.51', '10.1.0.1')).status).toBe(200);
+  });
+
   it('refuses oversized bodies', async () => {
     const res = await post(app, '/api/restaurants/search', { dish: 'A'.repeat(6_000), area: 'Chennai' });
     expect(res.status).toBe(413);

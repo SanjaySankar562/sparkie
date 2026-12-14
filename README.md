@@ -50,6 +50,7 @@ Server-side values stay on the server. Only `VITE_*` values are built into the b
 | `PORT` | `npm start` | Port for the production server (API and built app). Default 8787. |
 | `API_PORT` | `npm run dev` | Port for the API during development. Default 8787. |
 | `TRUST_PROXY` | server | `true` only behind a reverse proxy you control, so per-IP rate limits read `X-Forwarded-For`. |
+| `CLIENT_IP_HEADER` | server | A header your host sets to the visitor's IP, read before `X-Forwarded-For`. On Render: `true-client-ip`. Only set it if the host overwrites that header. |
 | `TMDB_READ_TOKEN` or `TMDB_API_KEY` | server | Movies and series (v4 read token preferred). |
 | `STREAMING_AVAILABILITY_API_KEY` | server | Direct links to the picked title on each streaming service. |
 | `GOOGLE_PLACES_API_KEY` | server | Nearby restaurant search. |
@@ -108,7 +109,7 @@ Sign-in is an email magic link. Changes are synced 1.5 s after they happen. Befo
 
 ```bash
 npm run typecheck   # tsc -b: app, server and config projects
-npm test            # vitest: 18 files, 163 tests
+npm test            # vitest: 18 files, 164 tests
 ```
 
 The tests cover:
@@ -137,7 +138,8 @@ Deploy to any host that runs a long-lived Node process (Render, Railway, Fly.io,
 - Build command: `npm ci && npm run build`. Start command: `npm start`.
 - Set the server variables in the host's settings. Set `VITE_SUPABASE_*` before the build.
 - Serve over HTTPS; service workers and installation need it.
-- Behind a load balancer or proxy that you control, set `TRUST_PROXY=true`.
+- Behind a load balancer or proxy that you control, set `TRUST_PROXY=true`. If the host sets its own client-IP header, set `CLIENT_IP_HEADER` to it instead.
+- Render: `render.yaml` sets this up (free plan, Singapore, `CLIENT_IP_HEADER=true-client-ip`). Add the keys in Render's dashboard; they're marked `sync: false` so they never live in the repo.
 - Rate limits are kept in memory for each process. With several instances, put a shared limit in front (for example at the proxy).
 
 A static-only host (no Node) can serve `dist/`, but every keyed feature will report "not set up", because the keys must stay on a server.
