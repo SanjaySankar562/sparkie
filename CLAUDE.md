@@ -31,7 +31,7 @@ Mobile-first PWA that picks what to cook, order or watch. README.md has features
 
 ## Open items
 
-- Deploy: GitHub (private repo) + Render (`render.yaml`, free plan). Keys live only in Render's dashboard. On Render, rate limits key on `True-Client-Ip` (`CLIENT_IP_HEADER`), because sources disagree on where Render puts the visitor in `X-Forwarded-For`. Commits use the repo-local identity `Sparkie dev <sparkie-dev@noreply.invalid>`.
+- Deploy: GitHub (private repo) + Render (`render.yaml`, free plan). Keys live only in Render's dashboard. On Render, rate limits key on `True-Client-Ip` (`CLIENT_IP_HEADER`), because sources disagree on where Render puts the visitor in `X-Forwarded-For`. Commits use the repo-local identity `SanjaySankar562` with GitHub's private no-reply address (never the personal Gmail); commits before 2026-12-14 show `Sparkie dev <sparkie-dev@noreply.invalid>`.
 
 - Watch data comes from TMDB (tried Watchmode on 2026-12-11; its India data was far thinner, so it was removed). TMDB's free key is non-commercial: a commercial launch needs a TMDB agreement.
 - TMDB attribution is done (2026-12-12): TMDB's official "Alt short (blue)" logo (`public/tmdb-logo.svg`) and its current notice text, in `src/features/watch/TmdbCredit.tsx`. It is shown on the Watch page and in a Credits card in Settings. TMDB requires the logo to stay smaller than Sparkie's own.
