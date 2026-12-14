@@ -4,17 +4,11 @@ import { toast } from 'sonner';
 
 /** Registers the service worker and offers to reload when a new version is ready. */
 export function UpdatePrompt() {
+  // Going offline-ready on the first visit happens silently; only updates are announced.
   const {
     needRefresh: [needRefresh, setNeedRefresh],
-    offlineReady: [offlineReady, setOfflineReady],
     updateServiceWorker,
   } = useRegisterSW();
-
-  useEffect(() => {
-    if (!offlineReady) return;
-    toast.success('Ready to work offline', { description: 'Recipes and your saved lists will open without a connection.' });
-    setOfflineReady(false);
-  }, [offlineReady, setOfflineReady]);
 
   useEffect(() => {
     if (!needRefresh) return;
