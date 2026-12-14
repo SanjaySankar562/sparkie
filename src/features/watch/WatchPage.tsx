@@ -1,7 +1,9 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 import { Dices, RefreshCw, RotateCcw } from 'lucide-react';
 import type { WatchTitle } from '@/services/streaming/types';
 import { countActiveWatchFilters } from '@/services/streaming/discover';
+import { setWatchPool } from '@/services/chat/candidates';
 import { regionConfig } from '@/services/streaming/regions';
 import { recentIds, useStore } from '@/services/storage/store';
 import { useHealth } from '@/hooks/useHealth';
@@ -34,7 +36,9 @@ export default function WatchPage() {
   const setWatchFilters = useStore((s) => s.setWatchFilters);
   const sideBySide = useMediaQuery('(min-width: 1536px)');
   const resultRef = useRef<HTMLDivElement>(null);
-  const [selected, setSelected] = useState<WatchTitle | null>(null);
+  // Search and the chat open a title here by passing it in the navigation state.
+  const opened = (useLocation().state as { title?: WatchTitle } | null)?.title ?? null;
+  const [selected, setSelected] = useState<WatchTitle | null>(opened);
   const region = regionConfig(regionCode);
 
   const { state, noProviders, nextPage } = useWatchPool(live, prefs, region.code, excludedGenres);
@@ -42,6 +46,21 @@ export default function WatchPage() {
   const byId = useMemo(() => new Map(titles.map((t) => [t.id, t])), [titles]);
   const items = useMemo(() => titles.map((t) => ({ id: t.id, label: t.title, emoji: t.media === 'tv' ? '📺' : '🎬' })), [titles]);
   const recent = useMemo(() => recentIds(history, 'watch'), [history]);
+
+  // The chat picks only from the titles on this wheel.
+  useEffect(() => {
+    setWatchPool(titles);
+    return () => {
+      setWatchPool([]);
+    };
+  }, [titles]);
+
+  // A title opened while already on this page (from the chat): show it.
+  useEffect(() => {
+    if (!opened) return;
+    setSelected(opened);
+    if (!sideBySide) requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }, [opened]);
 
   // Only when both films and series are on the wheel; a type filter already decided otherwise.
   const moment = timeAware && prefs.type === 'any' ? watchLean() : null;

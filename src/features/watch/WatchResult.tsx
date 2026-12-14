@@ -57,7 +57,8 @@ export function WatchResult({ title, onSpinAgain, spinning }: { title: WatchTitl
   }, [title, region.code]);
 
   const d = details.status === 'done' ? details.details : null;
-  const streaming = d ? [...d.availability.flatrate, ...d.availability.free, ...d.availability.ads] : [];
+  // A service can be listed twice (e.g. Prime Video as subscription and with ads, same id): show it once.
+  const streaming = d ? [...new Map([...d.availability.flatrate, ...d.availability.free, ...d.availability.ads].map((o) => [o.id, o])).values()] : [];
   const rentBuy = d ? [...new Map([...d.availability.rent, ...d.availability.buy].map((o) => [o.id, o])).values()] : [];
   const primary = streaming.map((o) => platformForProvider(region, o.name)).find((p): p is StreamingPlatform => !!p);
   // The title's own page on the service when we have it; otherwise a search for it there.

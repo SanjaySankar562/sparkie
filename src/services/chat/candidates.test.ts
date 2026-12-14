@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_EXCLUSIONS } from '@/types/preferences';
-import { chatCandidates } from './candidates';
+import type { WatchTitle } from '@/services/streaming/types';
+import { chatCandidates, setWatchPool, watchPoolTitle } from './candidates';
 import { CHAT_LIMITS } from './types';
 
 describe('chatCandidates', () => {
@@ -26,5 +27,29 @@ describe('chatCandidates', () => {
     expect(ids()).toContain('egg-curry');
     expect(ids({ ...EMPTY_EXCLUSIONS, ingredients: ['egg'] })).not.toContain('egg-curry');
     expect(chatCandidates(EMPTY_EXCLUSIONS, ['order']).every((c) => c.kind === 'order')).toBe(true);
+  });
+
+  it('offers the Watch wheel titles, with ids the server accepts, and maps a pick back to its title', () => {
+    const title: WatchTitle = {
+      id: 'tmdb:movie:123',
+      source: 'tmdb',
+      tmdbId: 123,
+      media: 'movie',
+      title: 'Film',
+      year: 2021,
+      overview: 'A long story. '.repeat(30),
+      poster: null,
+      genres: ['comedy'],
+      language: 'hi',
+    };
+    setWatchPool([title]);
+    const [c] = chatCandidates(EMPTY_EXCLUSIONS, ['watch']);
+    expect(c).toMatchObject({ kind: 'watch', id: 'tmdb-movie-123', name: 'Film' });
+    expect(c!.id).toMatch(CHAT_LIMITS.id);
+    expect(c!.info).toMatch(/^movie, 2021, comedy, Hindi; A long story/);
+    expect(c!.info.length).toBeLessThanOrEqual(CHAT_LIMITS.info);
+    expect(watchPoolTitle('tmdb-movie-123')).toBe(title);
+    expect(chatCandidates(EMPTY_EXCLUSIONS, ['cook']).some((x) => x.kind === 'watch')).toBe(false);
+    setWatchPool([]);
   });
 });

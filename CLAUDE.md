@@ -5,7 +5,7 @@ Mobile-first PWA that picks what to cook, order or watch. README.md has features
 ## Commands
 
 - `npm run dev`: Vite (5173) and the API server (8787) together
-- `npm test`: Vitest, 18 files and 164 tests, all passing
+- `npm test`: Vitest, 19 files and 168 tests, all passing
 - Windows: run tests from an uppercase drive path (`D:\...`, as PowerShell gives). From a lowercase one (Git Bash `cd /d/...` gives `d:\...`) Vitest loads itself twice and every file fails with "failed to find the current suite".
 - `npm run typecheck`, `npm run build`, `npm start` (production server serving `dist/`)
 
@@ -21,7 +21,7 @@ Mobile-first PWA that picks what to cook, order or watch. README.md has features
 
 - The picker is a vertical drum (`src/components/wheel-picker/`). The winner is chosen before the animation runs; the drum rolls to it, in the direction it was pushed (the Pick button rolls it up). Spin sounds and confetti: `src/utils/celebrate.ts`.
 - Photo recognition was removed (2026-12-11).
-- Search (`/search`, `src/services/search/search.ts`, added 2026-12-12) covers Cook and Order dishes only, not Watch (that would need a TMDB search route). Every typed word must match: names forgive one or two typos, ingredients and cuisines must match the start of a word (typos there gave "millet" → "fillet").
+- Search (`/search`, `src/services/search/search.ts`, added 2026-12-12) covers Cook and Order dishes, and since 2026-12-14 films and series too (`GET /api/watch/search`, TMDB `/search/multi`). A title opens on Watch through the navigation state (`{ title }`). Every typed word must match: names forgive one or two typos, ingredients and cuisines must match the start of a word (typos there gave "millet" → "fillet").
 - The Cook catalog (`src/services/recipes/catalog.ts`) has 153 dishes. 25 were added on 2026-12-12 (millet, regional and Bengali dishes, plus a new `bengali` cuisine), all checked in the browser.
 - Every recipe's steps and description are written for Sparkie. Never copy recipe text from cookbooks or recipe sites, even free ones: dish names and ingredient lists may be used as reference only.
 - A new dish's `wiki` title must be the exact English Wikipedia article (for example `Machher jhol` and `Solkadhi`, not their common spellings), or the photo is missing.
@@ -40,4 +40,7 @@ Mobile-first PWA that picks what to cook, order or watch. README.md has features
 - Google Places terms: saved restaurants keep only Google's place id, the dish they were found for and the date (`FavoriteRestaurant` in `src/services/storage/store.ts`); never store a place's name, address or rating. The saved list opens each place in Google Maps by its id.
 - TMDB terms (6-month limit on stored data): at each app start, saved TMDB titles older than 150 days are re-fetched, oldest first, 20 at a time (`src/services/streaming/refreshWatchlist.ts`, with `links=0` so no link lookup is spent). Past 182 days, a title that can't be refreshed (no key, or gone from TMDB) keeps only its name and year and waits another 150 days. Offline, rate-limited or TMDB-outage runs change nothing.
 - Direct watch links (Streaming Availability API) are coded and tested against fake responses only: no key yet. All visitors together get at most 40 link lookups an hour (`LINKS_TOTAL_PER_HOUR` in `server/app.ts`), because the free plan is 1,000 a month. Check its terms for attribution before launch.
+- On /watch the chat picks only from the titles on the Watch wheel (`setWatchPool` in `src/services/chat/candidates.ts`); candidate ids turn `tmdb:movie:5` into `tmdb-movie-5`.
+- Voice input (`src/components/shared/VoiceButton.tsx`, Web Speech API) is in Search and the chat. It was checked in desktop Chrome only (button shown, no real speech test).
+- Suggestion boxes use `src/components/ui/SuggestInput.tsx`, not `<datalist>`: the browser placed the datalist away from the box on phones.
 - The chat helper (Gemini, `src/features/chat/`) works with a real key (`SPARKIE_GEMINI_API`, a Windows user env var), tested live on 2026-12-11. The panel was checked in the browser on 2026-12-12: replies, pick cards, and links to Cook recipes and Order picks all work. Each dish's line for the bot lists its main ingredients (no spices or staples) within 160 characters (`src/services/chat/candidates.ts`). Ingredient names are the words the bot matches, so the millet flours are named "(sorghum millet)" and "(pearl millet)". On Gemini's free tier Google may use the chats; a public launch needs the paid tier or the notice kept.

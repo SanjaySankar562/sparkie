@@ -219,6 +219,12 @@ export function createApp(env: ServerEnv, deps: AppDeps = {}) {
     return c.json(await tmdb.discover(body.filters, { region: body.region, providerIds: body.providerIds, certifications, page: body.page }));
   });
 
+  app.get('/api/watch/search', async (c) => {
+    if (!tmdb) throw notConfigured('Movie & series search');
+    const q = parse(z.string().trim().min(2).max(100), c.req.query('q') ?? '');
+    return c.json({ results: await tmdb.search(q) });
+  });
+
   app.get('/api/watch/title/:media/:id', async (c) => {
     if (!tmdb) throw notConfigured('Movie & series search');
     const q = parse(Schemas.title, { media: c.req.param('media'), id: c.req.param('id'), region: c.req.query('region') ?? 'IN' });

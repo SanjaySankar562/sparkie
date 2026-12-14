@@ -4,7 +4,9 @@ import { cuisineInfo } from '@/services/recipes/cuisines';
 import { DEFAULT_COOK_FILTERS, filterRecipes, totalMinutes } from '@/services/recipes/filter';
 import { ORDER_ITEMS } from '@/services/restaurants/order-catalog';
 import { DEFAULT_ORDER_FILTERS, filterOrderItems } from '@/services/restaurants/filter';
+import type { WatchTitle } from '@/services/streaming/types';
 import type { Recipe } from '@/types/food';
+import { languageName } from '@/utils/format';
 import type { Exclusions } from '@/types/preferences';
 import { CHAT_LIMITS, type ChatCandidate, type ChatKind } from './types';
 
@@ -19,6 +21,28 @@ function withIngredients(info: string, recipe: Recipe): string {
     out = next;
   }
   return out;
+}
+
+let watchPool: readonly WatchTitle[] = [];
+
+/** The Watch page shares its wheel's titles here, so the chat picks only what streams on the person's services. */
+export function setWatchPool(titles: readonly WatchTitle[]): void {
+  watchPool = titles;
+}
+
+/** Title ids hold colons ("tmdb:movie:5"); the server takes only [a-z0-9-] ids. */
+export function watchCandidateId(title: WatchTitle): string {
+  return title.id.toLowerCase().replace(/[^a-z0-9-]+/g, '-').slice(0, 60);
+}
+
+export function watchPoolTitle(candidateId: string): WatchTitle | undefined {
+  return watchPool.find((t) => watchCandidateId(t) === candidateId);
+}
+
+function watchInfo(t: WatchTitle): string {
+  const tags = [t.media === 'tv' ? 'series' : 'movie', t.year, t.genres.join('/'), languageName(t.language), t.rating ? `TMDB ${t.rating.value}` : ''];
+  const info = tags.filter(Boolean).join(', ');
+  return (t.overview ? `${info}; ${t.overview}` : info).slice(0, CHAT_LIMITS.info);
 }
 
 /**
@@ -38,6 +62,10 @@ export function chatCandidates(exclusions: Exclusions, kinds: readonly ChatKind[
       const tags = [o.diet, cuisineInfo(o.cuisine).label, `about ₹${o.price[0]}–${o.price[1]} a person`, o.categories.join('/')];
       out.push({ kind: 'order', id: o.id, name: o.name, info: tags.join(', ') });
     }
+  }
+  if (kinds.includes('watch')) {
+    // The pool already leaves out excluded genres.
+    for (const t of watchPool.slice(0, CHAT_LIMITS.candidates)) out.push({ kind: 'watch', id: watchCandidateId(t), name: t.title.slice(0, CHAT_LIMITS.name), info: watchInfo(t) });
   }
   return out;
 }

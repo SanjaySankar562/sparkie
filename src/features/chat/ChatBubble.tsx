@@ -2,17 +2,24 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { MessageCircle, RefreshCw, Send } from 'lucide-react';
 import { api, ApiError } from '@/services/api/client';
-import { chatCandidates } from '@/services/chat/candidates';
+import { chatCandidates, watchPoolTitle } from '@/services/chat/candidates';
 import type { ChatCandidate, ChatKind, ChatMessage, ChatReply } from '@/services/chat/types';
+import type { WatchTitle } from '@/services/streaming/types';
 import { useStore } from '@/services/storage/store';
 import { useHealth } from '@/hooks/useHealth';
 import { Sheet } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input, Notice, Spinner } from '@/components/ui/primitives';
+import { VoiceButton } from '@/components/shared/VoiceButton';
 import { cn } from '@/utils/cn';
 
+interface Pick extends ChatCandidate {
+  /** For a Watch pick: the title as it was on the wheel, to open on the Watch page. */
+  watch?: WatchTitle;
+}
+
 interface Bubble extends ChatMessage {
-  picks?: ChatCandidate[];
+  picks?: Pick[];
 }
 
 const MAX_SENT = 12; // the server accepts at most 12 messages
@@ -21,6 +28,7 @@ const MAX_TEXT = 500;
 function kindsFor(path: string): ChatKind[] {
   if (path.startsWith('/cook')) return ['cook'];
   if (path.startsWith('/order')) return ['order'];
+  if (path.startsWith('/watch')) return ['watch'];
   return ['cook', 'order'];
 }
 
@@ -33,6 +41,7 @@ export default function ChatBubble() {
   const health = useHealth();
   const exclusions = useStore((s) => s.exclusions);
   const { pathname } = useLocation();
+  const watching = kindsFor(pathname).includes('watch');
   const endRef = useRef<HTMLDivElement>(null);
 
   // Braces matter: newer browsers return a Promise from scrollIntoView, which React would call as a cleanup.
@@ -43,12 +52,19 @@ export default function ChatBubble() {
   async function ask(history: Bubble[]) {
     setStatus({ kind: 'busy' });
     const candidates = chatCandidates(exclusions, kindsFor(pathname));
+    if (candidates.length === 0) {
+      setStatus({ kind: 'error', message: watching ? 'Your Watch wheel has no titles yet. Wait for them to load, or loosen the filters.' : 'Every dish is ruled out by your exclusions.' });
+      return;
+    }
     let sent = history.slice(-MAX_SENT).map(({ role, text }) => ({ role, text: text.slice(0, MAX_TEXT) }));
     while (sent[0]?.role === 'model') sent = sent.slice(1);
     try {
       const r = await api<ChatReply>('/api/chat', { method: 'POST', body: { messages: sent, candidates }, timeoutMs: 20_000 });
       const byId = new Map(candidates.map((c) => [c.id, c]));
-      const picks = r.picks.map((id) => byId.get(id)).filter((c): c is ChatCandidate => !!c);
+      const picks = r.picks
+        .map((id) => byId.get(id))
+        .filter((c): c is ChatCandidate => !!c)
+        .map((c): Pick => (c.kind === 'watch' ? { ...c, watch: watchPoolTitle(c.id) } : c));
       setMessages([...history, { role: 'model', text: r.reply, picks }]);
       setStatus({ kind: 'idle' });
     } catch (e) {
@@ -82,7 +98,7 @@ export default function ChatBubble() {
         open={open}
         onOpenChange={setOpen}
         title="Ask Sparkie"
-        description="Tell me your mood, diet or cravings and I’ll suggest dishes."
+        description={watching ? 'Tell me your mood and I’ll pick from your Watch wheel.' : 'Tell me your mood, diet or cravings and I’ll suggest dishes.'}
         footer={
           ready && (
             <form
@@ -92,7 +108,14 @@ export default function ChatBubble() {
                 send();
               }}
             >
-              <Input aria-label="Your message" placeholder="Something quick and spicy for dinner…" value={draft} maxLength={MAX_TEXT} onChange={(e) => setDraft(e.target.value)} />
+              <Input
+                aria-label="Your message"
+                placeholder={watching ? 'Something light and funny…' : 'Something quick and spicy for dinner…'}
+                value={draft}
+                maxLength={MAX_TEXT}
+                onChange={(e) => setDraft(e.target.value)}
+              />
+              <VoiceButton label="Speak your message" onText={(t) => setDraft(t.slice(0, MAX_TEXT))} />
               <Button type="submit" size="icon" aria-label="Send" disabled={!draft.trim() || status.kind === 'busy'}>
                 <Send />
               </Button>
@@ -107,25 +130,27 @@ export default function ChatBubble() {
         ) : (
           <div className="space-y-3" aria-live="polite">
             <p className="text-xs text-subtle">
-              Chats go to Google Gemini. On Google’s free plan they may be used to improve Google’s products, so don’t share personal details. Suggestions come from Sparkie’s own dishes; check
-              allergens yourself.{' '}
+              Chats go to Google Gemini. On Google’s free plan they may be used to improve Google’s products, so don’t share personal details. {watching ? 'Suggestions come from the titles on your Watch wheel.' : 'Suggestions come from Sparkie’s own dishes; check allergens yourself.'}{' '}
               <Link to="/privacy" onClick={() => setOpen(false)} className="underline">
                 Privacy
               </Link>
             </p>
-            {messages.length === 0 && <p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm">Hi! What are you in the mood for? Cooking at home or ordering in?</p>}
+            {messages.length === 0 && (
+              <p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm">{watching ? 'Hi! What are you in the mood to watch?' : 'Hi! What are you in the mood for? Cooking at home or ordering in?'}</p>
+            )}
             {messages.map((m, i) => (
               <div key={i} className={cn('flex flex-col gap-2', m.role === 'user' ? 'items-end' : 'items-start')}>
                 <p className={cn('max-w-[85%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap', m.role === 'user' ? 'bg-accent text-accent-fg' : 'bg-surface-2')}>{m.text}</p>
                 {m.picks?.map((p) => (
                   <Link
                     key={p.id}
-                    to={p.kind === 'cook' ? `/cook/recipe/${p.id}` : `/order?pick=${p.id}`}
+                    to={p.kind === 'cook' ? `/cook/recipe/${p.id}` : p.kind === 'order' ? `/order?pick=${p.id}` : '/watch'}
+                    state={p.watch ? { title: p.watch } : undefined}
                     onClick={() => setOpen(false)}
                     className="w-[85%] rounded-xl border border-border px-3 py-2 text-sm hover:bg-surface-2"
                   >
                     <span className="font-medium">{p.name}</span>
-                    <span className="block text-xs text-muted">{p.kind === 'cook' ? 'Cook at home' : 'Order in'} · {p.info}</span>
+                    <span className="line-clamp-2 block text-xs text-muted">{p.kind === 'cook' ? 'Cook at home' : p.kind === 'order' ? 'Order in' : 'Watch'} · {p.info}</span>
                   </Link>
                 ))}
               </div>

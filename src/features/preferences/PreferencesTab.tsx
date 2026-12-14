@@ -12,7 +12,8 @@ import { WATCH_GENRES } from '@/services/streaming/genres';
 import { DEFAULT_WATCH_PREFS, useStore } from '@/services/storage/store';
 import { ChipGroup, FieldLabel, Segmented } from '@/components/ui/choice';
 import { Button } from '@/components/ui/button';
-import { Card, Input, SectionTitle } from '@/components/ui/primitives';
+import { Card, SectionTitle } from '@/components/ui/primitives';
+import { SuggestInput } from '@/components/ui/SuggestInput';
 import { ALL_CUISINE_LABELS, DIET_OPTIONS, INDIAN_CUISINE_OPTIONS, INTERNATIONAL_CUISINE_OPTIONS } from '@/features/shared/labels';
 
 const DISH_NAMES = new Map<string, string[]>();
@@ -63,12 +64,16 @@ function AddByName({ placeholder, suggestions, onAdd }: { placeholder: string; s
       <label htmlFor={`${id}-in`} className="sr-only">
         {placeholder}
       </label>
-      <Input id={`${id}-in`} list={id} value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} autoComplete="off" />
-      <datalist id={id}>
-        {suggestions.map((s) => (
-          <option key={s} value={s} />
-        ))}
-      </datalist>
+      <SuggestInput
+        id={`${id}-in`}
+        value={text}
+        onValueChange={setText}
+        suggestions={suggestions}
+        onPick={(s) => {
+          if (onAdd(s)) setText('');
+        }}
+        placeholder={placeholder}
+      />
       <Button type="submit" variant="secondary" aria-label="Add exclusion">
         <Plus /> Add
       </Button>

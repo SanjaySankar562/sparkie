@@ -116,7 +116,7 @@ describe('rateKey', () => {
 
 describe('watch endpoints', () => {
   const discover = vi.fn<TmdbAdapter['discover']>(async () => ({ results: [], skipped: [], pages: 1 }));
-  const tmdb: TmdbAdapter = { providers: async () => [], discover, details: async () => Promise.reject(new Error('unused')) };
+  const tmdb: TmdbAdapter = { providers: async () => [], discover, details: async () => Promise.reject(new Error('unused')), search: async () => [] };
   const app = createApp(env, { tmdb, places: null });
 
   it('passes the country’s certificates for the age filter', async () => {
@@ -130,11 +130,20 @@ describe('watch endpoints', () => {
     expect((await post(app, '/api/watch/discover', { filters: { ...DEFAULT_WATCH_FILTERS, language: 'english' }, region: 'IN', providerIds: [], page: 1 })).status).toBe(400);
     expect((await app.request('/api/watch/title/person/5')).status).toBe(400);
   });
+
+  it('searches titles by name, trimmed, and needs at least 2 letters', async () => {
+    const search = vi.fn<TmdbAdapter['search']>(async () => []);
+    const own = createApp(env, { tmdb: { ...tmdb, search }, places: null });
+    expect((await own.request('/api/watch/search?q=%20panchayat%20')).status).toBe(200);
+    expect(search).toHaveBeenCalledWith('panchayat');
+    expect((await own.request('/api/watch/search?q=a')).status).toBe(400);
+    expect((await createApp(env, { tmdb: null, places: null }).request('/api/watch/search?q=panchayat')).status).toBe(503);
+  });
 });
 
 describe('title details with direct links', () => {
   const details = { id: 'tmdb:movie:5', title: 'Film' } as unknown as Awaited<ReturnType<TmdbAdapter['details']>>;
-  const tmdb: TmdbAdapter = { providers: async () => [], discover: async () => ({ results: [], skipped: [], pages: 1 }), details: async () => details };
+  const tmdb: TmdbAdapter = { providers: async () => [], discover: async () => ({ results: [], skipped: [], pages: 1 }), details: async () => details, search: async () => [] };
 
   it('adds the links when the links service answers', async () => {
     const links = { links: async () => [{ service: 'Netflix', url: 'https://www.netflix.com/title/5' }] };

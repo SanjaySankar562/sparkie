@@ -6,10 +6,11 @@ import type { InventoryMatch } from '@/services/ingredients/inventory';
 import { ingredientName } from '@/services/recipes/quantities';
 import { useStore } from '@/services/storage/store';
 import { Button } from '@/components/ui/button';
-import { EmptyState, Input } from '@/components/ui/primitives';
+import { EmptyState } from '@/components/ui/primitives';
+import { SuggestInput } from '@/components/ui/SuggestInput';
 import { cn } from '@/utils/cn';
 
-const SUGGESTIONS = INGREDIENTS.filter((i) => !i.staple);
+const SUGGESTIONS = INGREDIENTS.filter((i) => !i.staple).map((i) => i.name);
 
 export function PantryEditor() {
   const pantry = useStore((s) => s.pantry);
@@ -19,8 +20,8 @@ export function PantryEditor() {
   const [text, setText] = useState('');
   const listId = useId();
 
-  const add = () => {
-    const names = text.split(',').map((t) => t.trim()).filter(Boolean);
+  const add = (value: string) => {
+    const names = value.split(',').map((t) => t.trim()).filter(Boolean);
     if (!names.length) return;
     const found: string[] = [];
     const unknown: string[] = [];
@@ -40,18 +41,21 @@ export function PantryEditor() {
         className="flex gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          add();
+          add(text);
         }}
       >
         <label htmlFor={`${listId}-input`} className="sr-only">
           Add an ingredient
         </label>
-        <Input id={`${listId}-input`} list={listId} value={text} onChange={(e) => setText(e.target.value)} placeholder="Add ingredients, e.g. paneer, tomato" autoComplete="off" />
-        <datalist id={listId}>
-          {SUGGESTIONS.map((i) => (
-            <option key={i.id} value={i.name} />
-          ))}
-        </datalist>
+        <SuggestInput
+          id={`${listId}-input`}
+          value={text}
+          onValueChange={setText}
+          suggestions={SUGGESTIONS}
+          // Picking a suggestion adds it (and anything typed before it) straight away.
+          onPick={(name) => add([...text.split(',').slice(0, -1), name].join(','))}
+          placeholder="Add ingredients, e.g. paneer, tomato"
+        />
         <Button type="submit" variant="secondary" aria-label="Add ingredient">
           <Plus /> Add
         </Button>

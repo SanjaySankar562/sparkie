@@ -1,5 +1,5 @@
 // The chat helper, powered by Google Gemini (https://ai.google.dev). Requires SPARKIE_GEMINI_API.
-// It may suggest only the candidate dishes the app sends, and any other id it returns is dropped.
+// It may suggest only the candidates the app sends (dishes, or the Watch wheel's titles), and any other id it returns is dropped.
 import type { ChatCandidate, ChatMessage, ChatReply } from '../../src/services/chat/types.ts';
 import { PublicError } from '../errors.ts';
 
@@ -7,15 +7,15 @@ const MODEL = 'gemini-3.5-flash-lite';
 const API = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 const MAX_PICKS = 3;
 
-const SYSTEM = `You are Sparkie's helper. Sparkie is an app that helps people in India decide what to cook at home or order in.
-Chat briefly and warmly about mood, hunger, diet, time and cravings, then suggest up to ${MAX_PICKS} dishes.
+const SYSTEM = `You are Sparkie's helper. Sparkie is an app that helps people in India decide what to cook at home, order in, or watch.
+Chat briefly and warmly about mood, hunger, diet, time, cravings or what they feel like watching, then suggest up to ${MAX_PICKS} items.
 Rules:
-- Suggest only dishes from the CANDIDATES list, and put their ids in "picks". Never invent dishes.
+- Suggest only items from the CANDIDATES list, and put their ids in "picks". Never invent dishes, films or shows.
 - If the request is too vague to choose, ask one short question and leave "picks" empty.
 - Keep "reply" under 80 words, plain text, no markdown.
 - Mention allergies only if the person does; then never promise a dish is safe and tell them to check the ingredients.
-- You can't pick films or shows: point people to Sparkie's Watch wheel for those.
-- Stay on food. Politely decline anything else.`;
+- If they ask for something the CANDIDATES don't cover (food when only films and shows are listed, or the other way round), say Sparkie's Cook, Order or Watch page has it, and leave "picks" empty.
+- Stay on food, films and shows. Politely decline anything else.`;
 
 const SCHEMA = {
   type: 'object',
@@ -25,6 +25,8 @@ const SCHEMA = {
   },
   required: ['reply', 'picks'],
 };
+
+const HOW: Record<ChatCandidate['kind'], string> = { cook: 'cook at home', order: 'order in', watch: 'watch' };
 
 export interface ChatAdapter {
   chat(messages: ChatMessage[], candidates: ChatCandidate[]): Promise<ChatReply>;
@@ -38,7 +40,7 @@ interface RawResponse {
 export function createGemini(apiKey: string, fetchImpl: typeof fetch = fetch): ChatAdapter {
   return {
     async chat(messages, candidates) {
-      const list = candidates.map((c) => `${c.id} | ${c.kind === 'cook' ? 'cook at home' : 'order in'} | ${c.name} | ${c.info}`).join('\n');
+      const list = candidates.map((c) => `${c.id} | ${HOW[c.kind]} | ${c.name} | ${c.info}`).join('\n');
       const body = {
         systemInstruction: { parts: [{ text: `${SYSTEM}\n\nCANDIDATES (id | how | name | details):\n${list}` }] },
         contents: messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
@@ -72,7 +74,7 @@ export function createGemini(apiKey: string, fetchImpl: typeof fetch = fetch): C
         out = {};
       }
       if (typeof out.reply !== 'string' || !out.reply.trim()) {
-        if (data.promptFeedback?.blockReason) return { reply: 'I can’t help with that one. Ask me about something to eat!', picks: [] };
+        if (data.promptFeedback?.blockReason) return { reply: 'I can’t help with that one. Ask me about something to eat or watch!', picks: [] };
         throw new PublicError(502, 'chat_unavailable', 'The chat helper gave an empty answer. Try again.');
       }
       const ids = new Set(candidates.map((c) => c.id));

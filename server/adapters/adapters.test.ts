@@ -36,6 +36,25 @@ describe('TMDB adapter', () => {
     expect(urlOf(first![0]).searchParams.get('watch_region')).toBe('IN');
   });
 
+  it('searches films and series by name and drops people', async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL) =>
+      json({
+        results: [
+          { media_type: 'person', id: 9, name: 'An Actor' },
+          { media_type: 'tv', id: 2, name: 'Panchayat', overview: 'A village office', first_air_date: '2020-04-03', genre_ids: [35] },
+          { media_type: 'movie', id: 3, title: 'No Info' },
+        ],
+      }),
+    );
+    const res = await createTmdb({ readToken: 't' }, fetchMock as typeof fetch).search('panchayat');
+    expect(res.map((t) => t.id)).toEqual(['tmdb:tv:2']);
+    expect(res[0]).toMatchObject({ title: 'Panchayat', media: 'tv', year: 2020 });
+    const url = urlOf(fetchMock.mock.calls[0]![0]);
+    expect(url.pathname).toBe('/3/search/multi');
+    expect(url.searchParams.get('query')).toBe('panchayat');
+    expect(url.searchParams.get('include_adult')).toBe('false');
+  });
+
   it('skips series when the filters can’t apply to them', async () => {
     const fetchMock = vi.fn(async () => json({ results: [] }));
     const tmdb = createTmdb({ apiKey: 'k' }, fetchMock as typeof fetch);

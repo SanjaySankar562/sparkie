@@ -26,7 +26,7 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li>Sparkie works without an account. What you save stays in this browser.</li>
           <li>No ads, no analytics, no tracking cookies.</li>
-          <li>Some features send what you type to another company: chat messages to Google Gemini, restaurant searches to Google. Each section below says what goes where.</li>
+          <li>Some features send what you type to another company: chat messages to Google Gemini, restaurant searches to Google, and voice input to your browser’s speech service. Each section below says what goes where.</li>
           <li>Some features may be switched off on this server. When one is off, nothing is sent to that service.</li>
         </ul>
       </Section>
@@ -56,12 +56,20 @@ export default function PrivacyPage() {
 
       <Section title="The chat helper">
         <p>
-          When you use the chat, your messages and a list of Sparkie’s dish names go through our server to <strong>Google Gemini</strong>, which writes the reply. Sparkie
+          When you use the chat, your messages and a list of Sparkie’s dish names (on the Watch page, the titles on your Watch wheel) go through our server to <strong>Google Gemini</strong>, which writes the reply. Sparkie
           doesn’t store your chats; they disappear when you close the app.
         </p>
         <p>
           While Sparkie uses Gemini’s free plan, Google may keep chats and use them to improve its products, which can include people at Google reading them. Don’t put
           personal details in the chat.
+        </p>
+      </Section>
+
+      <Section title="Voice input">
+        <p>
+          The microphone buttons in Search and in the chat use your browser’s own speech recognition. Your browser asks your permission first. In Chrome the recording
+          goes to <strong>Google</strong>, and in Safari to <strong>Apple</strong>, to be turned into text; Sparkie never receives the audio, only the words, which it
+          treats like typed text. Browsers without speech recognition (such as Firefox) don’t show the button.
         </p>
       </Section>
 
@@ -75,7 +83,7 @@ export default function PrivacyPage() {
       <Section title="Photos, posters and film data">
         <p>
           Dish photos load straight from <strong>Wikipedia and Wikimedia Commons</strong>, and film posters from <strong>TMDB</strong>. As with any image on the web, those
-          services see your IP address when your browser fetches them. Film searches go through our server to TMDB and don’t include anything about you.
+          services see your IP address when your browser fetches them. Film searches, including the words you type in Search, go through our server to TMDB and don’t include anything about you.
         </p>
       </Section>
 

@@ -6,7 +6,8 @@ Spin a wheel to decide what to **cook**, what to **order** and what to **watch**
 - **Order:** a wheel over typical dishes you can order. Set a budget per person or for the whole order. Add-ons come with a combined estimate. Links to Swiggy, Zomato and Google Maps, and optional nearby restaurants with real Google ratings.
 - **Suits the moment:** picks lean towards what fits the time: breakfast dishes in the morning, tea-time snacks in the afternoon, films at the weekend and series late on weeknights (device clock). Nothing is ruled out, and Settings has a switch to turn it off.
 - **Watch:** movies and series from TMDB, limited to the streaming services you choose in your country (India, US, UK). Filters for type, genre, mood, language, country of origin, year, minimum TMDB rating, runtime and age rating (movies only). Streaming availability is JustWatch data through TMDB. Without TMDB it falls back to a clearly labelled built-in list.
-- **Search:** for when you already have a rough idea. Finds Cook and Order dishes by part of the name, a main ingredient or a cuisine, and forgives small typos in dish names. Works offline.
+- **Search:** for when you already have a rough idea. Finds Cook and Order dishes by part of the name, a main ingredient or a cuisine, and forgives small typos in dish names (works offline). With TMDB set up it also finds films and series by name, which open on the Watch page.
+- **Voice input:** a mic button in Search and in the chat, using the browser's own speech recognition (Chrome sends the audio to Google, Safari to Apple). Hidden in browsers without it, such as Firefox.
 - **Spin:** the drum rolls for about 6.5 seconds and crawls over the last rows. Spin ticks and a win jingle are made in the browser with Web Audio (turn them off under You → Settings → Sound effects). Confetti flies when a result lands, unless the device asks for reduced motion.
 - **You:** favourites, watchlist, shopping list, kitchen inventory, history, diet and cuisine defaults, "never suggest" exclusions, theme, install, export and reset. Guest mode by default, with optional accounts and sync through Supabase.
 
@@ -86,12 +87,12 @@ Google bills Text Search per request. Set a quota or budget alert in Google Clou
 
 ### Chat helper (Google Gemini)
 
-The round button in the corner opens a chat that suggests dishes to cook or order.
+The round button in the corner opens a chat that suggests dishes to cook or order, or, on the Watch page, a title from the Watch wheel.
 
 1. Get a key at https://aistudio.google.com/api-keys.
 2. Put it in `SPARKIE_GEMINI_API`, the same way as the TMDB token.
 
-The browser sends the conversation (the last 12 messages) and Sparkie's own dishes, minus the person's exclusions. The model is `gemini-3.5-flash-lite`, and the server throws away any suggestion that isn't one of those dishes, so it can't invent recipes. It doesn't pick films or shows. Conversations aren't stored anywhere. The server allows 30 messages an hour from each IP and 500 an hour in total.
+The browser sends the conversation (the last 12 messages) and Sparkie's own dishes, minus the person's exclusions. On the Watch page it sends the titles on the Watch wheel instead, so every pick streams on the person's services and fits their filters. The model is `gemini-3.5-flash-lite`, and the server throws away any suggestion that isn't one of those dishes, so it can't invent recipes or films. Conversations aren't stored anywhere. The server allows 30 messages an hour from each IP and 500 an hour in total.
 
 **Privacy:** on Google's free tier, Google may use the requests to improve its products (paid tier: no). The chat panel tells people this. For a public launch, use the paid tier or keep that notice.
 
@@ -109,7 +110,7 @@ Sign-in is an email magic link. Changes are synced 1.5 s after they happen. Befo
 
 ```bash
 npm run typecheck   # tsc -b: app, server and config projects
-npm test            # vitest: 18 files, 164 tests
+npm test            # vitest: 19 files, 168 tests
 ```
 
 The tests cover:

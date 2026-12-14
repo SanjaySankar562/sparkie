@@ -131,7 +131,7 @@ export function AppShell() {
                 </Button>
               )}
               <Button variant="ghost" size="icon" asChild>
-                <NavLink to="/search" aria-label="Search dishes">
+                <NavLink to="/search" aria-label="Search">
                   <Search />
                 </NavLink>
               </Button>

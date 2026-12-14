@@ -12,10 +12,13 @@ export interface TmdbAdapter {
   providers(region: string): Promise<ProviderOffer[]>;
   discover(filters: WatchFilters, opts: { region: string; providerIds: number[]; certifications?: string; page: number }): Promise<DiscoverResponse>;
   details(media: MediaType, id: number, region: string): Promise<WatchDetails>;
+  /** Movies and series whose title matches the query, most popular first. */
+  search(query: string): Promise<WatchTitle[]>;
 }
 
 interface RawTitle {
   id: number;
+  media_type?: string;
   title?: string;
   name?: string;
   overview?: string;
@@ -120,6 +123,14 @@ export function createTmdb(auth: { readToken?: string; apiKey?: string }, fetchI
       const results: WatchTitle[] = [];
       for (let i = 0; i < Math.max(0, ...lists.map((l) => l.length)); i++) for (const l of lists) if (l[i]) results.push(l[i]!);
       return { results: results.filter((t) => t.overview || t.poster), skipped, pages: Math.max(0, ...done.map((d) => d.pages)) };
+    },
+
+    async search(query) {
+      const r = await get<{ results: RawTitle[] }>('/search/multi', new URLSearchParams({ query, include_adult: 'false', language: 'en-US', page: '1' }));
+      return r.results
+        .filter((t): t is RawTitle & { media_type: MediaType } => t.media_type === 'movie' || t.media_type === 'tv')
+        .map((t) => toTitle(t, t.media_type))
+        .filter((t) => t.overview || t.poster);
     },
 
     async details(media, id, region) {
