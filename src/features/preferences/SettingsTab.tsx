@@ -138,6 +138,7 @@ function AccountCard() {
           <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
+              disabled={deleting}
               onClick={() => {
                 stopCloudSync();
                 void signOut();
