@@ -5,7 +5,7 @@ Mobile-first PWA that picks what to cook, order or watch. README.md has features
 ## Commands
 
 - `npm run dev`: Vite (5173) and the API server (8787) together
-- `npm test`: Vitest, 19 files and 169 tests, all passing
+- `npm test`: Vitest, 19 files and 170 tests, all passing
 - Windows: run tests from an uppercase drive path (`D:\...`, as PowerShell gives). From a lowercase one (Git Bash `cd /d/...` gives `d:\...`) Vitest loads itself twice and every file fails with "failed to find the current suite".
 - `npm run typecheck`, `npm run build`, `npm start` (production server serving `dist/`)
 

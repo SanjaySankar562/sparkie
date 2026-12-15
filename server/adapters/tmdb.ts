@@ -126,11 +126,20 @@ export function createTmdb(auth: { readToken?: string; apiKey?: string }, fetchI
     },
 
     async search(query) {
-      const r = await get<{ results: RawTitle[] }>('/search/multi', new URLSearchParams({ query, include_adult: 'false', language: 'en-US', page: '1' }));
-      return r.results
-        .filter((t): t is RawTitle & { media_type: MediaType } => t.media_type === 'movie' || t.media_type === 'tv')
-        .map((t) => toTitle(t, t.media_type))
-        .filter((t) => t.overview || t.poster);
+      const find = async (q: string) => {
+        const r = await get<{ results: RawTitle[] }>('/search/multi', new URLSearchParams({ query: q, include_adult: 'false', language: 'en-US', page: '1' }));
+        return r.results
+          .filter((t): t is RawTitle & { media_type: MediaType } => t.media_type === 'movie' || t.media_type === 'tv')
+          .map((t) => toTitle(t, t.media_type))
+          .filter((t) => t.overview || t.poster);
+      };
+      // TMDB reads a year as part of the name ("scene 2026" finds nothing), so also search the name
+      // alone and put that year's titles first. The full text still runs, for names like "Blade Runner 2049".
+      const m = /^(.+?)\s+((?:19|20)\d\d)$/.exec(query);
+      if (!m) return find(query);
+      const [full, named] = await Promise.all([find(query), find(m[1]!)]);
+      const ofYear = named.filter((t) => t.year === Number(m[2]));
+      return [...new Map([...ofYear, ...full].map((t) => [t.id, t])).values()];
     },
 
     async details(media, id, region) {

@@ -55,6 +55,21 @@ describe('TMDB adapter', () => {
     expect(url.searchParams.get('include_adult')).toBe('false');
   });
 
+  it('finds a title by name and year, that year first, and still searches the full text', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) =>
+      urlOf(input).searchParams.get('query') === 'scene'
+        ? json({ results: [{ media_type: 'tv', id: 4, name: 'Crime Scene', overview: 'Old', first_air_date: '2014-05-10' }, { media_type: 'movie', id: 5, title: 'Scene', overview: 'New', release_date: '2026-11-05' }] })
+        : json({ results: [{ media_type: 'movie', id: 6, title: 'Something Else', overview: 'Fuzzy match', release_date: '2024-09-11' }] }),
+    );
+    const tmdb = createTmdb({ readToken: 't' }, fetchMock as typeof fetch);
+    expect((await tmdb.search('scene 2026')).map((t) => t.id)).toEqual(['tmdb:movie:5', 'tmdb:movie:6']);
+    expect(fetchMock.mock.calls.map((c) => urlOf(c[0]).searchParams.get('query')).sort()).toEqual(['scene', 'scene 2026']);
+
+    fetchMock.mockClear();
+    await tmdb.search('2012'); // a year alone is a name
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('skips series when the filters can’t apply to them', async () => {
     const fetchMock = vi.fn(async () => json({ results: [] }));
     const tmdb = createTmdb({ apiKey: 'k' }, fetchMock as typeof fetch);
