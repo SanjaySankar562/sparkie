@@ -2,7 +2,16 @@
 
 Spin a wheel to decide what to **cook**, what to **order** and what to **watch**. A mobile-first, installable web app (PWA) with a small Node API server that keeps every third-party key off the browser.
 
-- **Cook:** about 100 hand-written recipes, plus dedicated snacks with 12 snack types, side dishes and drinks. Filters for occasion, cuisine (including Tamil, Kerala, Andhra and more), diet, time, difficulty, budget, equipment, spice and style. Quantities scale to the number of people. "Complete your meal" suggests sides with a reason for each and builds one combined ingredient list and cooking schedule. "Use my ingredients" ranks dishes by what you have.
+**Try it:** https://sparkie-3s4z.onrender.com (free hosting: the first visit after a quiet spell can take up to a minute to wake the server).
+
+<p>
+  <img src="docs/screenshots/cook.png" width="200" alt="The Cook wheel, landing on Tomato Bruschetta">
+  <img src="docs/screenshots/recipe.png" width="200" alt="A Masala Dosa recipe: ingredients for 2 people, grouped by aisle">
+  <img src="docs/screenshots/watch.png" width="200" alt="The Watch wheel with titles streaming in India">
+  <img src="docs/screenshots/chat.png" width="200" alt="Ask Sparkie suggesting The Office, Friends and Seinfeld for something light and funny">
+</p>
+
+- **Cook:** over 150 hand-written recipes, plus dedicated snacks with 12 snack types, side dishes and drinks. Filters for occasion, cuisine (including Tamil, Kerala, Andhra and more), diet, time, difficulty, budget, equipment, spice and style. Quantities scale to the number of people. "Complete your meal" suggests sides with a reason for each and builds one combined ingredient list and cooking schedule. "Use my ingredients" ranks dishes by what you have.
 - **Order:** a wheel over typical dishes you can order. Set a budget per person or for the whole order. Add-ons come with a combined estimate. Links to Swiggy, Zomato and Google Maps, and optional nearby restaurants with real Google ratings.
 - **Suits the moment:** picks lean towards what fits the time: breakfast dishes in the morning, tea-time snacks in the afternoon, films at the weekend and series late on weeknights (device clock). Nothing is ruled out, and Settings has a switch to turn it off.
 - **Watch:** movies and series from TMDB, limited to the streaming services you choose in your country (India, US, UK). Filters for type, genre, mood, language, country of origin, year, minimum TMDB rating, runtime and age rating (movies only). Streaming availability is JustWatch data through TMDB. Without TMDB it falls back to a clearly labelled built-in list.
