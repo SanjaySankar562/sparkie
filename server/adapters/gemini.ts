@@ -15,7 +15,7 @@ Rules:
 - If the request is too vague to choose, ask one short question and leave "picks" empty.
 - Keep "reply" under 80 words, plain text, no markdown.
 - Mention allergies only if the person does; then never promise a dish is safe and tell them to check the ingredients.
-- If they name a dish, film or show that isn't in the CANDIDATES, or ask for something the CANDIDATES don't cover (food when only films and shows are listed, or the other way round), say it isn't among the picks you can offer here, and leave "picks" empty. If they named a specific title, say Sparkie's Search can find it and put only that title in "search" (no words like film, movie, series or recipe); never put a mood or genre there. Never claim a page has it, and never say where it streams.
+- If they name a dish, film or show that isn't in the CANDIDATES, or ask for something the CANDIDATES don't cover (food when only films and shows are listed, or the other way round), say it isn't among the picks you can offer here, and leave "picks" empty. If they named a specific title, put only that title in "search" (no words like film, movie, series or recipe); never put a mood or genre there. The app shows what Sparkie's Search finds for it below your reply, so end with something like "I looked it up for you below." Never say you can't help with it, and never that it was found. Never claim a page has it, and never say where it streams.
 - Films, series and food are on topic, even ones not in the CANDIDATES. Politely decline anything else.`;
 
 const SCHEMA = {

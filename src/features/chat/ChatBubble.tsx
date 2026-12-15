@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Link, useLocation } from 'react-router';
 import { MessageCircle, RefreshCw, Send } from 'lucide-react';
 import { api, ApiError } from '@/services/api/client';
 import { chatCandidates, watchPoolTitle } from '@/services/chat/candidates';
+import { searchDishes } from '@/services/search/search';
+import { useTitleSearch } from '@/features/search/useTitleSearch';
 import type { ChatCandidate, ChatKind, ChatMessage, ChatReply } from '@/services/chat/types';
 import type { WatchTitle } from '@/services/streaming/types';
 import { useStore } from '@/services/storage/store';
@@ -25,6 +27,57 @@ interface Bubble extends ChatMessage {
 
 const MAX_SENT = 12; // the server accepts at most 12 messages
 const MAX_TEXT = 500;
+const MAX_FOUND = 3; // of each kind; the Search link has the rest
+const CARD = 'w-[85%] rounded-xl border border-border px-3 py-2 text-sm hover:bg-surface-2';
+
+interface FoundProps {
+  query: string;
+  /** Whether the server can search films and series. */
+  live: boolean;
+  onOpen: () => void;
+  /** The chat's end, scrolled to when films and series arrive below the reply. */
+  endRef: RefObject<HTMLDivElement | null>;
+}
+
+/** What Sparkie's Search finds for a dish or title the bot couldn't pick, under its reply. */
+function Found({ query, live, onOpen, endRef }: FoundProps) {
+  const dishes = useMemo(() => searchDishes(query).slice(0, MAX_FOUND), [query]);
+  const titles = useTitleSearch(query, live);
+  const shown = titles.status === 'done' ? titles.titles.slice(0, MAX_FOUND) : [];
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: 'end' });
+  }, [endRef, titles.status]);
+
+  return (
+    <>
+      {dishes.map((h) => (
+        <Link key={`${h.kind}:${h.id}`} to={h.to} onClick={onOpen} className={CARD}>
+          <span className="font-medium">
+            {h.emoji} {h.name}
+          </span>
+          <span className="block text-xs text-muted">{h.kind === 'cook' ? 'Cook at home' : 'Order in'}</span>
+        </Link>
+      ))}
+      {titles.status === 'loading' && <Spinner label="Searching films and series" />}
+      {shown.map((t) => (
+        <Link key={t.id} to="/watch" state={{ title: t }} onClick={onOpen} className={CARD}>
+          <span className="font-medium">{t.title}</span>
+          <span className="block text-xs text-muted">
+            {t.media === 'tv' ? 'Series' : 'Film'}
+            {t.year ? ` · ${t.year}` : ''} · see where to watch it
+          </span>
+        </Link>
+      ))}
+      <Link to={`/search?q=${encodeURIComponent(query)}`} onClick={onOpen} className={CARD}>
+        <span className="font-medium">
+          {dishes.length || shown.length ? 'More results for' : 'Search for'} “{query}”
+        </span>
+        <span className="block text-xs text-muted">Dishes, films and series, and where to watch them</span>
+      </Link>
+    </>
+  );
+}
 
 function kindsFor(path: string): ChatKind[] {
   if (path.startsWith('/cook')) return ['cook'];
@@ -148,22 +201,13 @@ export default function ChatBubble() {
                     to={p.kind === 'cook' ? `/cook/recipe/${p.id}` : p.kind === 'order' ? `/order?pick=${p.id}` : '/watch'}
                     state={p.watch ? { title: p.watch } : undefined}
                     onClick={() => setOpen(false)}
-                    className="w-[85%] rounded-xl border border-border px-3 py-2 text-sm hover:bg-surface-2"
+                    className={CARD}
                   >
                     <span className="font-medium">{p.name}</span>
                     <span className="line-clamp-2 block text-xs text-muted">{p.kind === 'cook' ? 'Cook at home' : p.kind === 'order' ? 'Order in' : 'Watch'} · {p.info}</span>
                   </Link>
                 ))}
-                {m.search && (
-                  <Link
-                    to={`/search?q=${encodeURIComponent(m.search)}`}
-                    onClick={() => setOpen(false)}
-                    className="w-[85%] rounded-xl border border-border px-3 py-2 text-sm hover:bg-surface-2"
-                  >
-                    <span className="font-medium">Search for “{m.search}”</span>
-                    <span className="block text-xs text-muted">Dishes, films and series, and where to watch them</span>
-                  </Link>
-                )}
+                {m.search && <Found query={m.search} live={health?.movies === true} onOpen={() => setOpen(false)} endRef={endRef} />}
               </div>
             ))}
             {status.kind === 'busy' && <Spinner label="Thinking" />}
