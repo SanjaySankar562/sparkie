@@ -6,6 +6,7 @@ import { PublicError } from '../errors.ts';
 const MODEL = 'gemini-3.5-flash-lite';
 const API = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 const MAX_PICKS = 3;
+const MAX_SEARCH = 100; // what /api/watch/search accepts
 
 const SYSTEM = `You are Sparkie's helper. Sparkie is an app that helps people in India decide what to cook at home, order in, or watch.
 Chat briefly and warmly about mood, hunger, diet, time, cravings or what they feel like watching, then suggest up to ${MAX_PICKS} items.
@@ -14,14 +15,15 @@ Rules:
 - If the request is too vague to choose, ask one short question and leave "picks" empty.
 - Keep "reply" under 80 words, plain text, no markdown.
 - Mention allergies only if the person does; then never promise a dish is safe and tell them to check the ingredients.
-- If they ask for something the CANDIDATES don't cover (food when only films and shows are listed, or the other way round), say Sparkie's Cook, Order or Watch page has it, and leave "picks" empty.
-- Stay on food, films and shows. Politely decline anything else.`;
+- If they name a dish, film or show that isn't in the CANDIDATES, or ask for something the CANDIDATES don't cover (food when only films and shows are listed, or the other way round), say it isn't among the picks you can offer here, and leave "picks" empty. If they named a specific title, say Sparkie's Search can find it and put only that title in "search" (no words like film, movie, series or recipe); never put a mood or genre there. Never claim a page has it, and never say where it streams.
+- Films, series and food are on topic, even ones not in the CANDIDATES. Politely decline anything else.`;
 
 const SCHEMA = {
   type: 'object',
   properties: {
     reply: { type: 'string', description: 'The message to show the person.' },
     picks: { type: 'array', items: { type: 'string' }, description: `Up to ${MAX_PICKS} candidate ids.` },
+    search: { type: 'string', description: 'Only the title of a dish, film or show they asked for that is not in the CANDIDATES. Empty otherwise.' },
   },
   required: ['reply', 'picks'],
 };
@@ -79,7 +81,8 @@ export function createGemini(apiKey: string, fetchImpl: typeof fetch = fetch): C
       }
       const ids = new Set(candidates.map((c) => c.id));
       const picks = [...new Set(Array.isArray(out.picks) ? out.picks : [])].filter((id) => typeof id === 'string' && ids.has(id)).slice(0, MAX_PICKS);
-      return { reply: out.reply.trim(), picks };
+      const search = typeof out.search === 'string' ? out.search.trim().slice(0, MAX_SEARCH) : '';
+      return { reply: out.reply.trim(), picks, ...(search.length >= 2 && { search }) };
     },
   };
 }

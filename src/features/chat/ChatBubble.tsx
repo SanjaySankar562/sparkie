@@ -20,6 +20,7 @@ interface Pick extends ChatCandidate {
 
 interface Bubble extends ChatMessage {
   picks?: Pick[];
+  search?: string;
 }
 
 const MAX_SENT = 12; // the server accepts at most 12 messages
@@ -65,7 +66,7 @@ export default function ChatBubble() {
         .map((id) => byId.get(id))
         .filter((c): c is ChatCandidate => !!c)
         .map((c): Pick => (c.kind === 'watch' ? { ...c, watch: watchPoolTitle(c.id) } : c));
-      setMessages([...history, { role: 'model', text: r.reply, picks }]);
+      setMessages([...history, { role: 'model', text: r.reply, picks, search: r.search }]);
       setStatus({ kind: 'idle' });
     } catch (e) {
       setStatus({ kind: 'error', message: e instanceof ApiError ? e.message : 'Couldn’t reach the chat helper.' });
@@ -153,6 +154,16 @@ export default function ChatBubble() {
                     <span className="line-clamp-2 block text-xs text-muted">{p.kind === 'cook' ? 'Cook at home' : p.kind === 'order' ? 'Order in' : 'Watch'} · {p.info}</span>
                   </Link>
                 ))}
+                {m.search && (
+                  <Link
+                    to={`/search?q=${encodeURIComponent(m.search)}`}
+                    onClick={() => setOpen(false)}
+                    className="w-[85%] rounded-xl border border-border px-3 py-2 text-sm hover:bg-surface-2"
+                  >
+                    <span className="font-medium">Search for “{m.search}”</span>
+                    <span className="block text-xs text-muted">Dishes, films and series, and where to watch them</span>
+                  </Link>
+                )}
               </div>
             ))}
             {status.kind === 'busy' && <Spinner label="Thinking" />}

@@ -24,4 +24,6 @@ export interface ChatReply {
   reply: string;
   /** Candidate ids, at most 3. The server drops any id that wasn't a candidate. */
   picks: string[];
+  /** A dish or title they asked for that wasn't a candidate; the app links it to Search. */
+  search?: string;
 }

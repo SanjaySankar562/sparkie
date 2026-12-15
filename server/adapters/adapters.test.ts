@@ -192,6 +192,13 @@ describe('Gemini chat adapter', () => {
     expect(r.picks).toEqual(['o-chicken-biryani']);
   });
 
+  it('passes on a name to search for, trimmed, and drops one too short or not a string', async () => {
+    const chat = (out: unknown) => createGemini('k', (async () => answer(out)) as typeof fetch).chat([{ role: 'user', text: 'Police Story?' }], candidates);
+    expect(await chat({ reply: 'Not in my list', picks: [], search: '  Police Story ' })).toEqual({ reply: 'Not in my list', picks: [], search: 'Police Story' });
+    expect(await chat({ reply: 'Hmm', picks: [], search: ' a' })).toEqual({ reply: 'Hmm', picks: [] });
+    expect(await chat({ reply: 'Hmm', picks: [], search: 5 })).toEqual({ reply: 'Hmm', picks: [] });
+  });
+
   it('says plainly when the quota is used up or the key is bad', async () => {
     await expect(createGemini('k', (async () => json({}, 429)) as typeof fetch).chat([{ role: 'user', text: 'hi' }], candidates)).rejects.toMatchObject({ status: 429, code: 'chat_quota' });
     const badKey = (async () => json({ error: { status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } }, 400)) as typeof fetch;
