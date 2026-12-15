@@ -8,7 +8,7 @@ Spin a wheel to decide what to **cook**, what to **order** and what to **watch**
   <img src="docs/screenshots/cook.png" width="200" alt="The Cook wheel, landing on Tomato Bruschetta">
   <img src="docs/screenshots/recipe.png" width="200" alt="A Masala Dosa recipe: ingredients for 2 people, grouped by aisle">
   <img src="docs/screenshots/watch.png" width="200" alt="The Watch wheel with titles streaming in India">
-  <img src="docs/screenshots/chat.png" width="200" alt="Ask Sparkie suggesting The Office, Friends and Seinfeld for something light and funny">
+  <img src="docs/screenshots/chat.png" width="200" alt="Ask Sparkie suggesting Home Alone, The Simpsons and Bad Day for something light and funny">
 </p>
 
 - **Cook:** over 150 hand-written recipes, plus dedicated snacks with 12 snack types, side dishes and drinks. Filters for occasion, cuisine (including Tamil, Kerala, Andhra and more), diet, time, difficulty, budget, equipment, spice and style. Quantities scale to the number of people. "Complete your meal" suggests sides with a reason for each and builds one combined ingredient list and cooking schedule. "Use my ingredients" ranks dishes by what you have.
