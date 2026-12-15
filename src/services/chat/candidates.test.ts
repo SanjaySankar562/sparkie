@@ -37,7 +37,7 @@ describe('chatCandidates', () => {
       media: 'movie',
       title: 'Film',
       year: 2021,
-      overview: 'A long story. '.repeat(30),
+      overview: 'A long story.\n\n' + 'A long story. '.repeat(30),
       poster: null,
       genres: ['comedy'],
       language: 'hi',
@@ -48,6 +48,8 @@ describe('chatCandidates', () => {
     expect(c!.id).toMatch(CHAT_LIMITS.id);
     expect(c!.info).toMatch(/^movie, 2021, comedy, Hindi; A long story/);
     expect(c!.info.length).toBeLessThanOrEqual(CHAT_LIMITS.info);
+    expect(c!.info).not.toContain('\n'); // one line per candidate in the bot's list
+    expect(c!.info).toMatch(/ (A|long|story)…$/); // ends at a whole word, not mid-word
     expect(watchPoolTitle('tmdb-movie-123')).toBe(title);
     expect(chatCandidates(EMPTY_EXCLUSIONS, ['cook']).some((x) => x.kind === 'watch')).toBe(false);
     setWatchPool([]);

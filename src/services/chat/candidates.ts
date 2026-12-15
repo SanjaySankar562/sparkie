@@ -42,7 +42,11 @@ export function watchPoolTitle(candidateId: string): WatchTitle | undefined {
 function watchInfo(t: WatchTitle): string {
   const tags = [t.media === 'tv' ? 'series' : 'movie', t.year, t.genres.join('/'), languageName(t.language), t.rating ? `TMDB ${t.rating.value}` : ''];
   const info = tags.filter(Boolean).join(', ');
-  return (t.overview ? `${info}; ${t.overview}` : info).slice(0, CHAT_LIMITS.info);
+  const full = (t.overview ? `${info}; ${t.overview}` : info).replace(/\s+/g, ' ').trim();
+  if (full.length <= CHAT_LIMITS.info) return full;
+  // Ends at a whole word, so the chat's pick cards don't show "…Paper Compa".
+  const cut = full.slice(0, CHAT_LIMITS.info - 1);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;.]+$/, '')}…`;
 }
 
 /**
