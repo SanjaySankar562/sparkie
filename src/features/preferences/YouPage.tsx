@@ -30,7 +30,7 @@ export default function YouPage() {
             <Tabs.Trigger
               key={t.id}
               value={t.id}
-              className="relative shrink-0 px-2 py-2.5 text-sm sm:px-3 font-medium text-muted transition-colors hover:text-fg data-[state=active]:text-fg data-[state=active]:after:absolute data-[state=active]:after:inset-x-2 data-[state=active]:after:-bottom-px data-[state=active]:after:h-0.5 data-[state=active]:after:rounded-full data-[state=active]:after:bg-accent"
+              className="relative shrink-0 px-2 py-2.5 focus-visible:-outline-offset-2 text-sm sm:px-3 font-medium text-muted transition-colors hover:text-fg data-[state=active]:text-fg data-[state=active]:after:absolute data-[state=active]:after:inset-x-2 data-[state=active]:after:-bottom-px data-[state=active]:after:h-0.5 data-[state=active]:after:rounded-full data-[state=active]:after:bg-accent"
             >
               {t.label}
               {t.id === 'lists' && shoppingCount > 0 && <span className="ml-1.5 rounded-full bg-accent-soft px-1.5 text-xs text-accent-soft-fg">{shoppingCount}</span>}
