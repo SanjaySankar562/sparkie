@@ -167,3 +167,9 @@ The service worker precaches the app shell, so after the first visit the app ope
 
 - Guest data lives in the browser's localStorage under `pickforme:v1`. Export or erase it from You → Settings.
 - Device location is requested only when you tap "Use my location". It is kept in memory for the session and never stored.
+
+## Credits and license
+
+Built by [SanjaySankar562](https://github.com/SanjaySankar562) with Claude (Anthropic), through Claude Code, as co-author.
+
+The code is under the [MIT License](LICENSE). The TMDB logo (`public/tmdb-logo.svg`) is TMDB's trademark and is not covered by it; it is used under TMDB's attribution rules. Dish photos are loaded from Wikipedia at run time and keep their own licenses.
