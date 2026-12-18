@@ -12,7 +12,8 @@ import { cn } from '@/utils/cn';
 
 const SUGGESTIONS = INGREDIENTS.filter((i) => !i.staple).map((i) => i.name);
 
-export function PantryEditor() {
+/** autoFocus: put the cursor in the box when it appears, so phones open the keyboard. */
+export function PantryEditor({ autoFocus = false }: { autoFocus?: boolean }) {
   const pantry = useStore((s) => s.pantry);
   const addToPantry = useStore((s) => s.addToPantry);
   const removeFromPantry = useStore((s) => s.removeFromPantry);
@@ -49,6 +50,7 @@ export function PantryEditor() {
         </label>
         <SuggestInput
           id={`${listId}-input`}
+          autoFocus={autoFocus}
           value={text}
           onValueChange={setText}
           suggestions={SUGGESTIONS}

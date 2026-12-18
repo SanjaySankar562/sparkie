@@ -1,4 +1,4 @@
-import type { CostTier, Diet, DietPreference, Difficulty, Equipment, FoodCategory, Occasion, Recipe, SnackType } from '@/types/food';
+import type { CostTier, Diet, DietPreference, Difficulty, Equipment, FoodCategory, Recipe, SnackType } from '@/types/food';
 import { DIET_RANK } from '@/types/food';
 import type { Exclusions } from '@/types/preferences';
 import { cuisineLineage, cuisineMatches } from './cuisines';
@@ -7,7 +7,6 @@ import { ingredientInfo } from '@/services/ingredients/catalog';
 export interface CookFilters {
   categories: FoodCategory[];
   snackTypes: SnackType[];
-  occasions: Occasion[];
   cuisines: string[];
   diet: DietPreference;
   glutenFree: boolean;
@@ -26,7 +25,6 @@ export interface CookFilters {
 export const DEFAULT_COOK_FILTERS: CookFilters = {
   categories: [],
   snackTypes: [],
-  occasions: [],
   cuisines: [],
   diet: 'any',
   glutenFree: false,
@@ -40,6 +38,16 @@ export const DEFAULT_COOK_FILTERS: CookFilters = {
   fewIngredients: false,
   people: 2,
 };
+
+/** What the Cook filters offer. Meal sizes, occasions and snack types that repeat a time of day or a taste were dropped (2026-12-18). */
+export const COOK_CATEGORIES: readonly FoodCategory[] = ['breakfast', 'lunch', 'dinner', 'snacks', 'desserts', 'drinks'];
+export const COOK_SNACK_TYPES: readonly SnackType[] = ['street', 'fried', 'baked', 'party', 'quick'];
+
+/** Saved Cook filters with gaps filled in, and choices the panel no longer offers cleared, so none narrows the wheel unseen. */
+export function cookFiltersFrom(saved: Partial<CookFilters> = {}): CookFilters {
+  const { occasions: _dropped, ...f } = { ...DEFAULT_COOK_FILTERS, ...saved } as CookFilters & { occasions?: unknown };
+  return { ...f, categories: f.categories.filter((c) => COOK_CATEGORIES.includes(c)), snackTypes: f.snackTypes.filter((t) => COOK_SNACK_TYPES.includes(t)) };
+}
 
 export const FEW_INGREDIENTS_MAX = 7;
 
@@ -94,7 +102,6 @@ function categoryMatches(recipe: Recipe, f: CookFilters): boolean {
 export function recipeMatches(recipe: Recipe, f: CookFilters): boolean {
   if (recipe.kind === 'side') return false;
   if (!categoryMatches(recipe, f)) return false;
-  if (f.occasions.length && !recipe.occasions.some((o) => f.occasions.includes(o))) return false;
   if (!cuisineMatches(recipe.cuisine, f.cuisines)) return false;
   if (!dietMatches(recipe.diet, f.diet)) return false;
   if (f.glutenFree && !recipe.glutenFree) return false;
@@ -118,7 +125,7 @@ export function filterRecipes(recipes: readonly Recipe[], f: CookFilters, ex: Ex
 /** Number of filters that differ from the defaults (people count excluded). */
 export function countActiveCookFilters(f: CookFilters): number {
   let n = 0;
-  n += f.categories.length + f.snackTypes.length + f.occasions.length + f.cuisines.length;
+  n += f.categories.length + f.snackTypes.length + f.cuisines.length;
   n += f.difficulty.length + f.missingEquipment.length;
   if (f.diet !== 'any') n++;
   if (f.glutenFree) n++;

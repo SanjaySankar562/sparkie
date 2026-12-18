@@ -1,9 +1,9 @@
 import { CONTENT_TYPES, usesGenreFilters, type AgeLimit, type ContentType, type Runtime, type WatchFilters } from '@/services/streaming/discover';
 import { MOODS, WATCH_GENRES } from '@/services/streaming/genres';
-import { REGIONS, regionConfig } from '@/services/streaming/regions';
+import { regionConfig } from '@/services/streaming/regions';
 import { useStore, type WatchPrefs } from '@/services/storage/store';
 import { ChipGroup, FieldLabel, FilterSection, Segmented, type Option } from '@/components/ui/choice';
-import { Input, SwitchRow } from '@/components/ui/primitives';
+import { Input } from '@/components/ui/primitives';
 import { labelFor } from '@/features/shared/labels';
 import { languageName } from '@/utils/format';
 import { cn } from '@/utils/cn';
@@ -82,8 +82,6 @@ export function WatchFiltersPanel({ live }: { live: boolean }) {
   const f = useStore((s) => s.watchFilters);
   const set = useStore((s) => s.setWatchFilters);
   const regionCode = useStore((s) => s.settings.region);
-  const allowRepeats = useStore((s) => s.settings.allowRepeats);
-  const setSettings = useStore((s) => s.setSettings);
   const region = regionConfig(regionCode);
   const genresApply = usesGenreFilters(f.type);
   const set2 = (patch: Partial<WatchFilters>) => set(patch);
@@ -91,17 +89,13 @@ export function WatchFiltersPanel({ live }: { live: boolean }) {
   return (
     <div>
       <FilterSection title="Where you watch" summary={`${region.name} · ${f.platforms.length ? `${f.platforms.length} services` : 'all services'}`} defaultOpen>
-        <Segmented
-          label="Country"
-          options={REGIONS.map((r) => ({ value: r.code, label: r.name }))}
-          value={region.code}
-          onChange={(code) => setSettings({ region: code })}
-        />
         <fieldset disabled={!live} className={cn(!live && 'opacity-50')}>
-          <legend className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Streaming services</legend>
+          <legend className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Streaming services in {region.name}</legend>
           <ChipGroup label="Streaming services" options={region.platforms.map((p) => ({ value: p.id, label: p.name }))} value={f.platforms} onChange={(platforms) => set({ platforms })} />
         </fieldset>
-        <p className="text-xs text-muted">{live ? 'None selected = any of them. Availability comes from JustWatch via TMDB.' : 'Needs the movie database (TMDB) to be set up on the server.'}</p>
+        <p className="text-xs text-muted">
+          {live ? 'None selected = any of them. Availability comes from JustWatch via TMDB.' : 'Needs the movie database (TMDB) to be set up on the server.'} Change the country in You → Settings.
+        </p>
       </FilterSection>
 
       <FilterSection title="What to watch" summary={TYPE_LABEL[f.type]} defaultOpen>
@@ -159,10 +153,6 @@ export function WatchFiltersPanel({ live }: { live: boolean }) {
           <Segmented label="Age rating" options={AGE_OPTIONS} value={f.age} onChange={(age) => set2({ age })} />
           <p className="text-xs text-muted">Uses {region.name}’s film certificates ({region.certifications.teens.split('|').join(', ')}). Applies to movies only.</p>
         </fieldset>
-      </FilterSection>
-
-      <FilterSection title="Wheel">
-        <SwitchRow id="watch-repeats" label="Allow repeats" hint="Off: avoids your last 5 picks" checked={allowRepeats} onCheckedChange={(v) => setSettings({ allowRepeats: v })} />
       </FilterSection>
     </div>
   );

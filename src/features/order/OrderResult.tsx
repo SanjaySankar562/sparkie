@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { Check, ExternalLink, Heart, Plus, RotateCcw, Search, ShoppingBag, Star } from 'lucide-react';
 import type { AddOn, OrderItem } from '@/services/restaurants/order-catalog';
-import { orderEstimate, perPersonBudget, remainingBudget, suggestAddOns } from '@/services/restaurants/filter';
+import { orderEstimate, remainingBudget, suggestAddOns } from '@/services/restaurants/filter';
 import { DELIVERY_PLATFORMS, platformLink } from '@/services/restaurants/platforms';
 import { api, ApiError } from '@/services/api/client';
 import { useStore } from '@/services/storage/store';
@@ -43,8 +43,7 @@ export function OrderResult({ item, onSpinAgain, spinning }: { item: OrderItem; 
   const chosen = suggestions.filter((s) => addOnIds.includes(s.addOn.id)).map((s) => s.addOn);
   const estimate = orderEstimate(item, chosen, f.people);
   const left = remainingBudget(item, chosen, f);
-  const budget = perPersonBudget(f);
-  const overBudget = budget.max !== null && estimate[0] > budget.max * f.people;
+  const overBudget = f.budgetMax !== null && estimate[0] > f.budgetMax * f.people;
   const fav = favorites.includes(item.id);
   const ctx = { area, usingDeviceLocation: !!coords };
   const links = DELIVERY_PLATFORMS.filter((p) => platforms.includes(p.id)).map((p) => ({ ...platformLink(p.id, item, ctx), className: p.className }));
@@ -105,7 +104,7 @@ export function OrderResult({ item, onSpinAgain, spinning }: { item: OrderItem; 
           <h3 id="addons-title" className="text-lg font-semibold">
             Make it a meal
           </h3>
-          <p className="mb-3 text-sm text-muted">Optional add-ons that go with {item.name}{budget.max !== null ? ' and fit your budget' : ''}. Order just the main if you like.</p>
+          <p className="mb-3 text-sm text-muted">Optional add-ons that go with {item.name}{f.budgetMax !== null ? ' and fit your budget' : ''}. Order just the main if you like.</p>
           <ul className="space-y-2">
             {suggestions.map(({ addOn, reason }) => {
               const on = addOnIds.includes(addOn.id);
@@ -154,7 +153,7 @@ export function OrderResult({ item, onSpinAgain, spinning }: { item: OrderItem; 
         </div>
         {overBudget ? (
           <Notice tone="warning" title="Likely over budget">
-            Your budget is {formatINR(budget.max! * f.people)} in total. Remove an add-on or pick something else.
+            Your budget is {formatINR(f.budgetMax! * f.people)} in total. Remove an add-on or pick something else.
           </Notice>
         ) : (
           left !== null && <p className="text-xs text-muted">About {formatINR(Math.max(0, left))} per person left in your budget.</p>

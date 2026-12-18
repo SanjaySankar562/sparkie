@@ -1,7 +1,7 @@
 import type { CostTier, Equipment } from '@/types/food';
 import { ChipGroup, FieldLabel, FilterSection, Segmented, Stepper, type Option } from '@/components/ui/choice';
 import { SwitchRow } from '@/components/ui/primitives';
-import type { CookFilters } from '@/services/recipes/filter';
+import { COOK_CATEGORIES, COOK_SNACK_TYPES, type CookFilters } from '@/services/recipes/filter';
 import { useStore } from '@/services/storage/store';
 import {
   CATEGORY_OPTIONS,
@@ -10,7 +10,6 @@ import {
   EQUIPMENT_LABEL,
   INDIAN_CUISINE_OPTIONS,
   INTERNATIONAL_CUISINE_OPTIONS,
-  OCCASION_OPTIONS,
   SNACK_TYPE_OPTIONS,
   ALL_CUISINE_LABELS,
   labelFor,
@@ -30,6 +29,9 @@ const COST_OPTIONS: Option<string>[] = [
   { value: '2', label: '₹₹ Up to moderate' },
 ];
 
+const CATEGORIES = CATEGORY_OPTIONS.filter((o) => COOK_CATEGORIES.includes(o.value));
+const SNACK_TYPES = SNACK_TYPE_OPTIONS.filter((o) => COOK_SNACK_TYPES.includes(o.value));
+
 const MISSING_EQUIPMENT: Option<Equipment>[] = (['oven', 'pressure-cooker', 'blender', 'steamer'] as const).map((e) => ({ value: e, label: `No ${EQUIPMENT_LABEL[e].toLowerCase()}` }));
 
 export function cookFilterSummary(f: CookFilters): string[] {
@@ -41,7 +43,6 @@ export function cookFilterSummary(f: CookFilters): string[] {
   if (f.glutenFree) out.push('Gluten-free');
   if (f.dairyFree) out.push('Dairy-free');
   if (f.maxMinutes !== null) out.push(`≤ ${f.maxMinutes} min`);
-  out.push(...f.occasions.map((o) => labelFor(OCCASION_OPTIONS, o)));
   out.push(...f.difficulty.map((d) => labelFor(DIFFICULTY_OPTIONS, d)));
   if (f.maxCost !== 3) out.push(f.maxCost === 1 ? '₹ Budget' : '≤ ₹₹');
   out.push(...f.missingEquipment.map((e) => `No ${EQUIPMENT_LABEL[e].toLowerCase()}`));
@@ -54,8 +55,6 @@ export function cookFilterSummary(f: CookFilters): string[] {
 export function CookFiltersPanel() {
   const f = useStore((s) => s.cookFilters);
   const set = useStore((s) => s.setCookFilters);
-  const allowRepeats = useStore((s) => s.settings.allowRepeats);
-  const setSettings = useStore((s) => s.setSettings);
 
   return (
     <div>
@@ -65,14 +64,10 @@ export function CookFiltersPanel() {
       </FilterSection>
 
       <FilterSection title="What kind of food" summary={f.categories.length ? `${f.categories.length} selected` : 'Any'} defaultOpen>
-        <ChipGroup label="Food categories" options={CATEGORY_OPTIONS} value={f.categories} onChange={(categories) => set({ categories })} />
+        <ChipGroup label="Food categories" options={CATEGORIES} value={f.categories} onChange={(categories) => set({ categories })} />
         <FieldLabel>Snack type</FieldLabel>
-        <ChipGroup label="Snack types" options={SNACK_TYPE_OPTIONS} value={f.snackTypes} onChange={(snackTypes) => set({ snackTypes })} />
+        <ChipGroup label="Snack types" options={SNACK_TYPES} value={f.snackTypes} onChange={(snackTypes) => set({ snackTypes })} />
         <p className="text-xs text-muted">Snack types narrow the Snacks category (or pick snacks on their own).</p>
-      </FilterSection>
-
-      <FilterSection title="Time & occasion" summary={f.occasions.length ? `${f.occasions.length} selected` : 'Any'}>
-        <ChipGroup label="Occasion" options={OCCASION_OPTIONS} value={f.occasions} onChange={(occasions) => set({ occasions })} />
       </FilterSection>
 
       <FilterSection title="Cuisine" summary={f.cuisines.length ? f.cuisines.map((c) => ALL_CUISINE_LABELS[c]).join(', ') : 'Any'}>
@@ -131,9 +126,6 @@ export function CookFiltersPanel() {
         />
       </FilterSection>
 
-      <FilterSection title="Wheel">
-        <SwitchRow id="cook-repeats" label="Allow repeats" hint="Off: avoids your last 5 picks" checked={allowRepeats} onCheckedChange={(v) => setSettings({ allowRepeats: v })} />
-      </FilterSection>
     </div>
   );
 }

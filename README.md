@@ -11,8 +11,8 @@ Spin a wheel to decide what to **cook**, what to **order** and what to **watch**
   <img src="docs/screenshots/chat.png" width="200" alt="Ask Sparkie suggesting Home Alone, The Simpsons and Bad Day for something light and funny">
 </p>
 
-- **Cook:** over 150 hand-written recipes, plus dedicated snacks with 12 snack types, side dishes and drinks. Filters for occasion, cuisine (including Tamil, Kerala, Andhra and more), diet, time, difficulty, budget, equipment, spice and style. Quantities scale to the number of people. "Complete your meal" suggests sides with a reason for each and builds one combined ingredient list and cooking schedule. "Use my ingredients" ranks dishes by what you have.
-- **Order:** a wheel over typical dishes you can order. Set a budget per person or for the whole order. Add-ons come with a combined estimate. Links to Swiggy, Zomato and Google Maps, and optional nearby restaurants with real Google ratings.
+- **Cook:** over 150 hand-written recipes, plus snacks, side dishes and drinks. Filters for kind of food, cuisine (including Tamil, Kerala, Andhra and more), diet, time, difficulty, budget, equipment, spice and style. Quantities scale to the number of people. "Complete your meal" suggests sides with a reason for each and builds one combined ingredient list and cooking schedule. "Use my ingredients" ranks dishes by what you have.
+- **Order:** a wheel over typical dishes you can order. Set a budget per person. Add-ons come with a combined estimate. Links to Swiggy, Zomato and Google Maps, and optional nearby restaurants with real Google ratings.
 - **Suits the moment:** picks lean towards what fits the time: breakfast dishes in the morning, tea-time snacks in the afternoon, films at the weekend and series late on weeknights (device clock). Nothing is ruled out, and Settings has a switch to turn it off.
 - **Watch:** movies and series from TMDB, limited to the streaming services you choose in your country (India, US, UK). Filters for type, genre, mood, language, country of origin, year, minimum TMDB rating, runtime and age rating (movies only). Streaming availability is JustWatch data through TMDB. Without TMDB it falls back to a clearly labelled built-in list.
 - **Search:** for when you already have a rough idea. Finds Cook and Order dishes by part of the name, a main ingredient or a cuisine, and forgives small typos in dish names (works offline). With TMDB set up it also finds films and series by name, which open on the Watch page.
@@ -128,7 +128,7 @@ The tests cover:
 - **Picker:** winner chosen independently of the animation, repeat avoidance, duplicates, empty pools. Component tests spin the picker drum from the keyboard and by dragging it, with reduced motion, check that it stops with the announced winner in the centre row, and that options which stopped matching mid-spin are dropped before the next spin.
 - **Recipes:** every filter, quantity scaling and unit rounding, catalogue integrity (unique ids, valid sides, diets consistent with ingredients).
 - **Pairings and meals:** side suggestions respect diet and exclusions, merged ingredient lists, cooking schedule.
-- **Ordering:** budget filters (per person and total), add-ons and estimates.
+- **Ordering:** a per-person budget filter, add-ons and estimates.
 - **Streaming:** TMDB discover parameters and regional platform matching.
 - **API:** missing keys → 503 `not_configured`; invalid input → 400 before any paid call; 413 for oversized bodies; 429 rate limiting that a faked `X-Forwarded-For` can't get around; JSON 404s; CSP and `no-store` headers.
 - **Adapters:** TMDB, Google Places and streaming-links response mapping, the TMDB retry and the links cache, checked against fake HTTP responses (no network, no keys).

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_EXCLUSIONS } from '@/types/preferences';
 import { ADD_ONS, ADD_ON_TAGS, ORDER_ITEMS, getAddOn, getOrderItem } from './order-catalog';
-import { DEFAULT_ORDER_FILTERS, filterOrderItems, orderEstimate, perPersonBudget, remainingBudget, suggestAddOns, type OrderFilters } from './filter';
+import { DEFAULT_ORDER_FILTERS, filterOrderItems, orderEstimate, remainingBudget, suggestAddOns, type OrderFilters } from './filter';
 import { ZOMATO_DISH_SLUGS, platformLink, zomatoCity } from './platforms';
 
 const f = (o: Partial<OrderFilters>): OrderFilters => ({ ...DEFAULT_ORDER_FILTERS, ...o });
@@ -22,21 +22,11 @@ describe('order catalog', () => {
 });
 
 describe('budget', () => {
-  it('converts a total budget to per person', () => {
-    expect(perPersonBudget({ budgetMin: 400, budgetMax: 1200, budgetMode: 'total', people: 4 })).toEqual({ min: 100, max: 300 });
-    expect(perPersonBudget({ budgetMin: null, budgetMax: 300, budgetMode: 'per-person', people: 4 })).toEqual({ min: null, max: 300 });
-  });
-
-  it('only offers dishes whose typical low price fits the max', () => {
-    const res = filterOrderItems(ORDER_ITEMS, f({ budgetMax: 150 }), EMPTY_EXCLUSIONS);
+  it('only offers dishes whose typical low price fits the max per person', () => {
+    const res = filterOrderItems(ORDER_ITEMS, f({ budgetMax: 150, people: 4 }), EMPTY_EXCLUSIONS);
     expect(res.length).toBeGreaterThan(0);
     expect(res.every((i) => i.price[0] <= 150)).toBe(true);
     expect(res.find((i) => i.id === 'o-sushi')).toBeUndefined();
-  });
-
-  it('applies the per-person split for group totals', () => {
-    const res = filterOrderItems(ORDER_ITEMS, f({ budgetMax: 600, budgetMode: 'total', people: 4 }), EMPTY_EXCLUSIONS);
-    expect(res.every((i) => i.price[0] <= 150)).toBe(true);
   });
 
   it('keeps suggested add-ons within budget and diet', () => {
@@ -89,12 +79,10 @@ describe('order filters', () => {
     expect(other.some((i) => i.cuisine === 'north-indian')).toBe(false);
   });
 
-  it('handles snack sub-types, group and individual orders', () => {
+  it('handles snack sub-types', () => {
     const bakery = filterOrderItems(ORDER_ITEMS, f({ categories: ['snacks'], snackTypes: ['bakery'] }), EMPTY_EXCLUSIONS);
     expect(bakery.length).toBeGreaterThan(0);
     expect(bakery.every((i) => i.snackTypes.includes('bakery'))).toBe(true);
-    expect(filterOrderItems(ORDER_ITEMS, f({ group: 'group' }), EMPTY_EXCLUSIONS).every((i) => i.shareable)).toBe(true);
-    expect(filterOrderItems(ORDER_ITEMS, f({ group: 'individual' }), EMPTY_EXCLUSIONS).some((i) => i.groupOnly)).toBe(false);
   });
 });
 

@@ -21,6 +21,24 @@ import { MatchList, PantryEditor } from './IngredientsMode';
 
 type Mode = 'wheel' | 'ingredients';
 
+const KEYBOARD_HOLD_MS = 1000;
+
+/**
+ * iPhones open the keyboard only for a focus made during the tap itself, and the ingredients box
+ * appears a moment after it. A hidden stand-in takes the focus now; the box takes it over when it appears.
+ */
+function holdKeyboard() {
+  const at = document.activeElement?.getBoundingClientRect();
+  const stand = document.createElement('input');
+  stand.setAttribute('aria-hidden', 'true');
+  stand.tabIndex = -1;
+  // At the tapped spot, so the page doesn't scroll; 16px so iOS doesn't zoom in.
+  stand.style.cssText = `position:fixed;left:0;top:${at?.top ?? 0}px;width:1px;height:1px;opacity:0;font-size:16px`;
+  document.body.append(stand);
+  stand.focus();
+  setTimeout(() => stand.remove(), KEYBOARD_HOLD_MS);
+}
+
 export default function CookPage() {
   const [params, setParams] = useSearchParams();
   const modeParam = params.get('mode');
@@ -37,6 +55,8 @@ export default function CookPage() {
   const sideBySide = useMediaQuery('(min-width: 1536px)');
   const resultRef = useRef<HTMLDivElement>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Only after a tap on "Use my ingredients", not when the page opens on that mode.
+  const [focusPantry, setFocusPantry] = useState(false);
 
   const pool = useMemo(() => filterRecipes(PICKABLE_RECIPES, filters, exclusions), [filters, exclusions]);
   const matches = useMemo(() => rankByInventory(pool, new Set(pantry)), [pool, pantry]);
@@ -84,6 +104,10 @@ export default function CookPage() {
             label="How to pick"
             value={mode}
             onChange={(m) => {
+              if (m === 'ingredients') {
+                holdKeyboard();
+                setFocusPantry(true);
+              }
               setParams(m === 'wheel' ? {} : { mode: m }, { replace: true, preventScrollReset: true });
               setSelectedId(null);
             }}
@@ -94,7 +118,7 @@ export default function CookPage() {
           />
           {mode === 'ingredients' && (
             <Card className="p-4 md:p-5">
-              <PantryEditor />
+              <PantryEditor autoFocus={focusPantry} />
             </Card>
           )}
         </div>

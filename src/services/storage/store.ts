@@ -2,8 +2,8 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Exclusions } from '@/types/preferences';
 import { EMPTY_EXCLUSIONS } from '@/types/preferences';
-import { DEFAULT_COOK_FILTERS, type CookFilters } from '@/services/recipes/filter';
-import { DEFAULT_ORDER_FILTERS, type OrderFilters } from '@/services/restaurants/filter';
+import { DEFAULT_COOK_FILTERS, cookFiltersFrom, type CookFilters } from '@/services/recipes/filter';
+import { DEFAULT_ORDER_FILTERS, orderFiltersFrom, type OrderFilters } from '@/services/restaurants/filter';
 import { DEFAULT_WATCH_FILTERS, type WatchFilters } from '@/services/streaming/discover';
 import type { PlatformId } from '@/services/restaurants/platforms';
 import type { WatchTitle } from '@/services/streaming/types';
@@ -257,12 +257,12 @@ export function mergeWithInitial(saved: Partial<UserData> | undefined): UserData
     // Older saves also held Google's name and address: drop them on load (the cloud copy loses them at its next sync of a change).
     restaurants: (s.restaurants ?? []).map(({ id, dish, addedAt }) => ({ id, dish: dish ?? '', addedAt })),
     exclusions: { ...INITIAL_DATA.exclusions, ...s.exclusions },
-    cookFilters: { ...DEFAULT_COOK_FILTERS, ...s.cookFilters },
-    orderFilters: { ...DEFAULT_ORDER_FILTERS, ...s.orderFilters },
+    cookFilters: cookFiltersFrom(s.cookFilters),
+    orderFilters: orderFiltersFrom(s.orderFilters),
     watchFilters: { ...DEFAULT_WATCH_PREFS, ...s.watchFilters },
     defaults: {
-      cook: { ...DEFAULT_COOK_FILTERS, ...s.defaults?.cook },
-      order: { ...DEFAULT_ORDER_FILTERS, ...s.defaults?.order },
+      cook: cookFiltersFrom(s.defaults?.cook),
+      order: orderFiltersFrom(s.defaults?.order),
       watch: { ...DEFAULT_WATCH_PREFS, ...s.defaults?.watch },
     },
   };
