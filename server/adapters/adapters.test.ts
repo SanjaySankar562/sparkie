@@ -207,6 +207,18 @@ describe('Gemini chat adapter', () => {
     expect(r.picks).toEqual(['o-chicken-biryani']);
   });
 
+  it('tells the bot not to look up films and series when the server can’t search them', async () => {
+    const prompt = async (titleSearch: boolean) => {
+      const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => answer({ reply: 'Hi', picks: [] }));
+      await createGemini('k', fetchMock as typeof fetch, { titleSearch }).chat([{ role: 'user', text: 'Top Gun?' }], candidates);
+      return (JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)) as { systemInstruction: { parts: { text: string }[] } }).systemInstruction.parts[0]!.text;
+    };
+    const off = await prompt(false);
+    expect(off).toContain('Films and shows can\'t be looked up here');
+    expect(off).not.toContain('specific title');
+    expect(await prompt(true)).toContain('specific title');
+  });
+
   it('passes on a name to search for, trimmed, and drops one too short or not a string', async () => {
     const chat = (out: unknown) => createGemini('k', (async () => answer(out)) as typeof fetch).chat([{ role: 'user', text: 'Police Story?' }], candidates);
     expect(await chat({ reply: 'Not in my list', picks: [], search: '  Police Story ' })).toEqual({ reply: 'Not in my list', picks: [], search: 'Police Story' });

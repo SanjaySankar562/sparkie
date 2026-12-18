@@ -8,14 +8,21 @@ const API = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:ge
 const MAX_PICKS = 3;
 const MAX_SEARCH = 100; // what /api/watch/search accepts
 
-const SYSTEM = `You are Sparkie's helper. Sparkie is an app that helps people in India decide what to cook at home, order in, or watch.
+const SHOWN_BELOW = `The app shows what Sparkie's Search finds for it below your reply, so end with something like "I looked it up for you below." Never say you can't help with it, and never that it was found.`;
+// Dishes can always be looked up (they're in the app); films and series only when the server has TMDB.
+const LOOKUP = {
+  titles: `If they named a specific title, put only that title in "search" (no words like film, movie, series or recipe); never put a mood or genre there. ${SHOWN_BELOW}`,
+  dishesOnly: `If they named a specific dish, put only its name in "search" (no words like recipe); never put a mood or genre there. ${SHOWN_BELOW} Films and shows can't be looked up here: for one, leave "search" empty.`,
+};
+
+const system = (titleSearch: boolean) => `You are Sparkie's helper. Sparkie is an app that helps people in India decide what to cook at home, order in, or watch.
 Chat briefly and warmly about mood, hunger, diet, time, cravings or what they feel like watching, then suggest up to ${MAX_PICKS} items.
 Rules:
 - Suggest only items from the CANDIDATES list, and put their ids in "picks". Never invent dishes, films or shows.
 - If the request is too vague to choose, ask one short question and leave "picks" empty.
 - Keep "reply" under 80 words, plain text, no markdown.
 - Mention allergies only if the person does; then never promise a dish is safe and tell them to check the ingredients.
-- If they name a dish, film or show that isn't in the CANDIDATES, or ask for something the CANDIDATES don't cover (food when only films and shows are listed, or the other way round), say it isn't among the picks you can offer here, and leave "picks" empty. If they named a specific title, put only that title in "search" (no words like film, movie, series or recipe); never put a mood or genre there. The app shows what Sparkie's Search finds for it below your reply, so end with something like "I looked it up for you below." Never say you can't help with it, and never that it was found. Never claim a page has it, and never say where it streams.
+- If they name a dish, film or show that isn't in the CANDIDATES, or ask for something the CANDIDATES don't cover (food when only films and shows are listed, or the other way round), say it isn't among the picks you can offer here, and leave "picks" empty. ${titleSearch ? LOOKUP.titles : LOOKUP.dishesOnly} Never claim a page has it, and never say where it streams.
 - Films, series and food are on topic, even ones not in the CANDIDATES. Politely decline anything else.`;
 
 const SCHEMA = {
@@ -39,7 +46,9 @@ interface RawResponse {
   candidates?: { content?: { parts?: { text?: string }[] } }[];
 }
 
-export function createGemini(apiKey: string, fetchImpl: typeof fetch = fetch): ChatAdapter {
+/** titleSearch: whether the server can look up films and series (it has TMDB). */
+export function createGemini(apiKey: string, fetchImpl: typeof fetch = fetch, { titleSearch = true } = {}): ChatAdapter {
+  const SYSTEM = system(titleSearch);
   return {
     async chat(messages, candidates) {
       const list = candidates.map((c) => `${c.id} | ${HOW[c.kind]} | ${c.name} | ${c.info}`).join('\n');

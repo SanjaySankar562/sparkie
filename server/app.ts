@@ -144,7 +144,7 @@ export function createApp(env: ServerEnv, deps: AppDeps = {}) {
   const tmdb = deps.tmdb !== undefined ? deps.tmdb : env.tmdb ? createTmdb(env.tmdb) : null;
   const places = deps.places !== undefined ? deps.places : env.places ? createGooglePlaces(env.places.apiKey) : null;
   const links = deps.links !== undefined ? deps.links : env.streamingLinks ? createStreamingLinks(env.streamingLinks.apiKey) : null;
-  const chat = deps.chat !== undefined ? deps.chat : env.gemini ? createGemini(env.gemini.apiKey) : null;
+  const chat = deps.chat !== undefined ? deps.chat : env.gemini ? createGemini(env.gemini.apiKey, fetch, { titleSearch: tmdb !== null }) : null;
   const accounts = deps.accounts !== undefined ? deps.accounts : env.accounts ? createSupabaseAccounts(env.accounts.url, env.accounts.secretKey) : null;
 
   // The client's rate-limit key: its IPv4 address, or its IPv6 block (see rateKey).
