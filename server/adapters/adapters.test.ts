@@ -4,6 +4,7 @@ import { createTmdb } from './tmdb.ts';
 import { createGooglePlaces } from './places-google.ts';
 import { createStreamingLinks } from './streaming-links.ts';
 import { createGemini } from './gemini.ts';
+import { createMealDb } from './mealdb.ts';
 import { createSupabaseAccounts } from './accounts-supabase.ts';
 import { DEFAULT_WATCH_FILTERS } from '../../src/services/streaming/discover.ts';
 
@@ -251,5 +252,47 @@ describe('Supabase accounts adapter', () => {
     await accounts.deleteAccount('good');
     expect(getUser).toHaveBeenLastCalledWith('good');
     expect(deleteUser).toHaveBeenCalledExactlyOnceWith('user-1');
+  });
+});
+
+describe('TheMealDB adapter', () => {
+  const raw = {
+    idMeal: '52785',
+    strMeal: 'Dal fry',
+    strCategory: 'Vegetarian',
+    strArea: 'Indian',
+    strMealThumb: 'https://www.themealdb.com/images/media/meals/x.jpg',
+    strInstructions: 'STEP 1\r\nSoak the dal.\r\n\r\n2.\r\nCook it soft.',
+    strYoutube: 'javascript:alert(1)',
+    strSource: 'https://example.com/dal',
+    strIngredient1: 'Toor dal',
+    strMeasure1: '1 cup',
+    strIngredient2: ' ',
+    strMeasure2: ' ',
+    strIngredient3: null,
+  };
+
+  it('maps a meal: steps without bare step numbers, no blank ingredients, only http links', async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL) => json({ meals: [raw] }));
+    const meal = await createMealDb('1', fetchMock as typeof fetch).meal('52785');
+    expect(urlOf(fetchMock.mock.calls[0]![0]).pathname).toBe('/api/json/v1/1/lookup.php');
+    expect(meal).toEqual({
+      id: '52785',
+      name: 'Dal fry',
+      category: 'Vegetarian',
+      area: 'Indian',
+      photo: 'https://www.themealdb.com/images/media/meals/x.jpg',
+      ingredients: [{ name: 'Toor dal', measure: '1 cup' }],
+      steps: ['Soak the dal.', 'Cook it soft.'],
+      youtube: null,
+      source: 'https://example.com/dal',
+    });
+  });
+
+  it('returns nothing for no match, and a clear error when TheMealDB is down', async () => {
+    const db = createMealDb('1', (async () => json({ meals: null })) as typeof fetch);
+    expect(await db.search('zzzz')).toEqual([]);
+    expect(await db.meal('1')).toBeNull();
+    await expect(createMealDb('1', (async () => json({}, 500)) as typeof fetch).search('dal')).rejects.toMatchObject({ status: 502 });
   });
 });

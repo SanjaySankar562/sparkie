@@ -5,6 +5,7 @@ import { readEnv } from './env.ts';
 import type { TmdbAdapter } from './adapters/tmdb.ts';
 import type { PlacesAdapter } from './adapters/places-google.ts';
 import type { ChatAdapter } from './adapters/gemini.ts';
+import type { MealDbAdapter } from './adapters/mealdb.ts';
 import type { AccountsAdapter } from './adapters/accounts-supabase.ts';
 import { PublicError } from './errors.ts';
 import { DEFAULT_WATCH_FILTERS } from '../src/services/streaming/discover.ts';
@@ -258,5 +259,23 @@ describe('readEnv', () => {
     expect(warn).toHaveBeenCalledOnce();
     expect(readEnv({ TMDB_READ_TOKEN: ' real-token ' }).tmdb).toEqual({ readToken: 'real-token', apiKey: undefined });
     warn.mockRestore();
+  });
+});
+
+describe('TheMealDB endpoints', () => {
+  const search = vi.fn<MealDbAdapter['search']>(async () => []);
+  const meal = vi.fn<MealDbAdapter['meal']>(async () => null);
+  const app = createApp(env, { tmdb: null, places: null, meals: { search, meal } });
+
+  it('searches by a trimmed name of at least 2 letters', async () => {
+    expect((await app.request('/api/meals/search?q=%20dal%20')).status).toBe(200);
+    expect(search).toHaveBeenCalledWith('dal');
+    expect((await app.request('/api/meals/search?q=d')).status).toBe(400);
+  });
+
+  it('looks up digit ids only, and answers 404 for an unknown one', async () => {
+    expect((await app.request('/api/meals/52785')).status).toBe(404);
+    expect(meal).toHaveBeenCalledWith('52785');
+    expect((await app.request('/api/meals/abc')).status).toBe(400);
   });
 });

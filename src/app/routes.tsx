@@ -5,6 +5,7 @@ import { NotFoundPage, RouteError } from '@/components/shared/Errors';
 
 const CookPage = lazy(() => import('@/features/cook/CookPage'));
 const RecipePage = lazy(() => import('@/features/cook/RecipePage'));
+const MealDbPage = lazy(() => import('@/features/cook/MealDbPage'));
 const OrderPage = lazy(() => import('@/features/order/OrderPage'));
 const WatchPage = lazy(() => import('@/features/watch/WatchPage'));
 const YouPage = lazy(() => import('@/features/preferences/YouPage'));
@@ -19,6 +20,7 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to="/cook" replace /> },
       { path: 'cook', element: <CookPage />, errorElement: <RouteError /> },
       { path: 'cook/recipe/:id', element: <RecipePage />, errorElement: <RouteError /> },
+      { path: 'cook/meal/:id', element: <MealDbPage />, errorElement: <RouteError /> },
       { path: 'order', element: <OrderPage />, errorElement: <RouteError /> },
       { path: 'watch', element: <WatchPage />, errorElement: <RouteError /> },
       { path: 'you', element: <YouPage />, errorElement: <RouteError /> },

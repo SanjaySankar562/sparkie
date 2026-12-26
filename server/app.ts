@@ -12,6 +12,7 @@ import { createTmdb, type TmdbAdapter } from './adapters/tmdb.ts';
 import { createGooglePlaces, type PlacesAdapter } from './adapters/places-google.ts';
 import { createStreamingLinks, type LinksAdapter } from './adapters/streaming-links.ts';
 import { createGemini, type ChatAdapter } from './adapters/gemini.ts';
+import { createMealDb, type MealDbAdapter } from './adapters/mealdb.ts';
 import { createSupabaseAccounts, type AccountsAdapter } from './adapters/accounts-supabase.ts';
 import { CHAT_KINDS, CHAT_LIMITS } from '../src/services/chat/types.ts';
 
@@ -21,6 +22,7 @@ export interface AppDeps {
   links?: LinksAdapter | null;
   chat?: ChatAdapter | null;
   accounts?: AccountsAdapter | null;
+  meals?: MealDbAdapter | null;
   /** CSP hashes ('sha256-…') of inline scripts in the built index.html. */
   scriptHashes?: string[];
 }
@@ -145,6 +147,7 @@ export function createApp(env: ServerEnv, deps: AppDeps = {}) {
   const places = deps.places !== undefined ? deps.places : env.places ? createGooglePlaces(env.places.apiKey) : null;
   const links = deps.links !== undefined ? deps.links : env.streamingLinks ? createStreamingLinks(env.streamingLinks.apiKey) : null;
   const chat = deps.chat !== undefined ? deps.chat : env.gemini ? createGemini(env.gemini.apiKey, fetch, { titleSearch: tmdb !== null }) : null;
+  const meals = deps.meals !== undefined ? deps.meals : createMealDb(env.mealdbKey);
   const accounts = deps.accounts !== undefined ? deps.accounts : env.accounts ? createSupabaseAccounts(env.accounts.url, env.accounts.secretKey) : null;
 
   // The client's rate-limit key: its IPv4 address, or its IPv6 block (see rateKey).
@@ -173,7 +176,7 @@ export function createApp(env: ServerEnv, deps: AppDeps = {}) {
 
   const app = new Hono();
 
-  const images = ["'self'", 'data:', 'blob:', 'https://upload.wikimedia.org', 'https://thumb.wikimedia.org', 'https://image.tmdb.org'];
+  const images = ["'self'", 'data:', 'blob:', 'https://upload.wikimedia.org', 'https://thumb.wikimedia.org', 'https://image.tmdb.org', 'https://www.themealdb.com'];
   app.use(
     '*',
     secureHeaders({
@@ -242,6 +245,20 @@ export function createApp(env: ServerEnv, deps: AppDeps = {}) {
         : undefined,
     ]);
     return c.json(direct ? { ...details, links: direct } : details);
+  });
+
+  app.get('/api/meals/search', async (c) => {
+    if (!meals) throw notConfigured('Recipe search');
+    const q = parse(z.string().trim().min(2).max(100), c.req.query('q') ?? '');
+    return c.json({ results: await meals.search(q) });
+  });
+
+  app.get('/api/meals/:id', async (c) => {
+    if (!meals) throw notConfigured('Recipe search');
+    const id = parse(z.string().regex(/^\d{1,10}$/, 'Not a recipe id'), c.req.param('id'));
+    const meal = await meals.meal(id);
+    if (!meal) throw new PublicError(404, 'not_found', 'That recipe wasn’t found.');
+    return c.json(meal);
   });
 
   app.post('/api/restaurants/search', bodyLimit({ maxSize: 5_000 }), async (c) => {

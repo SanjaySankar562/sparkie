@@ -4,7 +4,7 @@ import { MessageCircle, RefreshCw, Send } from 'lucide-react';
 import { api, ApiError } from '@/services/api/client';
 import { chatCandidates, watchPoolTitle } from '@/services/chat/candidates';
 import { searchDishes } from '@/services/search/search';
-import { useTitleSearch } from '@/features/search/useTitleSearch';
+import { useMealSearch, useTitleSearch } from '@/features/search/useTitleSearch';
 import type { ChatCandidate, ChatKind, ChatMessage, ChatReply } from '@/services/chat/types';
 import type { WatchTitle } from '@/services/streaming/types';
 import { useStore } from '@/services/storage/store';
@@ -43,11 +43,13 @@ interface FoundProps {
 function Found({ query, live, onOpen, endRef }: FoundProps) {
   const dishes = useMemo(() => searchDishes(query).slice(0, MAX_FOUND), [query]);
   const titles = useTitleSearch(query, live);
-  const shown = titles.status === 'done' ? titles.titles.slice(0, MAX_FOUND) : [];
+  const shown = titles.status === 'done' ? titles.results.slice(0, MAX_FOUND) : [];
+  const meals = useMealSearch(query, dishes.length === 0);
+  const mealsShown = meals.status === 'done' ? meals.results.slice(0, MAX_FOUND) : [];
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'end' });
-  }, [endRef, titles.status]);
+  }, [endRef, titles.status, meals.status]);
 
   return (
     <>
@@ -57,6 +59,13 @@ function Found({ query, live, onOpen, endRef }: FoundProps) {
             {h.emoji} {h.name}
           </span>
           <span className="block text-xs text-muted">{h.kind === 'cook' ? 'Cook at home' : 'Order in'}</span>
+        </Link>
+      ))}
+      {meals.status === 'loading' && <Spinner label="Searching more recipes" />}
+      {mealsShown.map((m) => (
+        <Link key={m.id} to={`/cook/meal/${m.id}`} onClick={onOpen} className={CARD}>
+          <span className="font-medium">🍲 {m.name}</span>
+          <span className="block text-xs text-muted">Cook at home · recipe from TheMealDB</span>
         </Link>
       ))}
       {titles.status === 'loading' && <Spinner label="Searching films and series" />}
@@ -71,7 +80,7 @@ function Found({ query, live, onOpen, endRef }: FoundProps) {
       ))}
       <Link to={`/search?q=${encodeURIComponent(query)}`} onClick={onOpen} className={CARD}>
         <span className="font-medium">
-          {dishes.length || shown.length ? 'More results for' : 'Search for'} “{query}”
+          {dishes.length || mealsShown.length || shown.length ? 'More results for' : 'Search for'} “{query}”
         </span>
         <span className="block text-xs text-muted">Dishes, films and series, and where to watch them</span>
       </Link>

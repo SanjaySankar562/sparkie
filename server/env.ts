@@ -10,6 +10,8 @@ export interface ServerEnv {
   streamingLinks: { apiKey: string } | null;
   /** Google Gemini: the chat helper. */
   gemini: { apiKey: string } | null;
+  /** TheMealDB: the free test key "1" unless MEALDB_API_KEY is set (a paid key, for an app-store release). */
+  mealdbKey: string;
   /** Supabase admin access, only for deleting accounts. Needs the project URL and its secret key. */
   accounts: { url: string; secretKey: string } | null;
   /** Trust X-Forwarded-For for client IPs (only behind a proxy you control). */
@@ -51,6 +53,7 @@ export function readEnv(e: NodeJS.ProcessEnv = process.env): ServerEnv {
     places: placesKey ? { apiKey: placesKey } : null,
     streamingLinks: linksKey ? { apiKey: linksKey } : null,
     gemini: geminiKey ? { apiKey: geminiKey } : null,
+    mealdbKey: key("MEALDB_API_KEY", e) ?? "1",
     accounts: supabase && supabaseSecret ? { url: supabase, secretKey: supabaseSecret } : null,
     trustProxy: blank(e.TRUST_PROXY) === 'true',
     clientIpHeader: blank(e.CLIENT_IP_HEADER),

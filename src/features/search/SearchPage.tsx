@@ -4,7 +4,7 @@ import { SEARCH_LIMIT, searchDishes } from '@/services/search/search';
 import { useHealth } from '@/hooks/useHealth';
 import { Input, Notice, Spinner } from '@/components/ui/primitives';
 import { VoiceButton } from '@/components/shared/VoiceButton';
-import { useTitleSearch } from './useTitleSearch';
+import { useMealSearch, useTitleSearch } from './useTitleSearch';
 
 export default function SearchPage() {
   // The query lives in the address, so Back from a recipe or title returns to the same results.
@@ -18,6 +18,8 @@ export default function SearchPage() {
   const hits = useMemo(() => searchDishes(query), [query]);
   const live = useHealth()?.movies === true;
   const titles = useTitleSearch(query, live);
+  // TheMealDB only when Sparkie's own dishes have nothing for it.
+  const meals = useMealSearch(query, hits.length === 0);
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 px-4 py-5">
@@ -54,15 +56,41 @@ export default function SearchPage() {
           </ul>
         </section>
       )}
+      {meals.status !== 'idle' && (
+        <section className="space-y-2" aria-live="polite">
+          <h2 className="text-sm font-semibold">More recipes, from TheMealDB</h2>
+          {meals.status === 'loading' && <Spinner label="Searching more recipes" />}
+          {meals.status === 'error' && <Notice tone="warning">{meals.message}</Notice>}
+          {meals.status === 'done' && meals.results.length === 0 && <p className="text-sm text-muted">No recipes there either.</p>}
+          {meals.status === 'done' && meals.results.length > 0 && (
+            <ul className="divide-y divide-border rounded-2xl border border-border bg-surface">
+              {meals.results.map((m) => (
+                <li key={m.id}>
+                  <Link to={`/cook/meal/${m.id}`} className="flex items-center gap-3 p-3 hover:bg-surface-2">
+                    <span className="text-2xl" aria-hidden>
+                      🍲
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">{m.name}</span>
+                      <span className="block text-xs text-muted">{[m.area, m.category].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    <span className="text-xs text-muted">Cook it</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
       {live && titles.status !== 'idle' && (
         <section className="space-y-2" aria-live="polite">
           <h2 className="text-sm font-semibold">Films and series</h2>
           {titles.status === 'loading' && <Spinner label="Searching films and series" />}
           {titles.status === 'error' && <Notice tone="warning">{titles.message}</Notice>}
-          {titles.status === 'done' && titles.titles.length === 0 && <p className="text-sm text-muted">No films or series match that.</p>}
-          {titles.status === 'done' && titles.titles.length > 0 && (
+          {titles.status === 'done' && titles.results.length === 0 && <p className="text-sm text-muted">No films or series match that.</p>}
+          {titles.status === 'done' && titles.results.length > 0 && (
             <ul className="divide-y divide-border rounded-2xl border border-border bg-surface">
-              {titles.titles.map((t) => (
+              {titles.results.map((t) => (
                 <li key={t.id}>
                   <Link to="/watch" state={{ title: t }} className="flex items-center gap-3 p-3 hover:bg-surface-2">
                     <span className="text-2xl" aria-hidden>
