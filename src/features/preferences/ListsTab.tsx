@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link } from 'react-router';
 import { Check, Copy, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -8,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { EmptyState, SectionTitle } from '@/components/ui/primitives';
 import { PantryEditor } from '@/features/cook/IngredientsMode';
 import { cn } from '@/utils/cn';
+import { mealIdOf } from '@/features/cook/WorldMode';
+import { HoldButton } from '@/components/ui/hold-button';
 
 export function ShoppingTab() {
   const items = useStore((s) => s.shopping);
@@ -106,7 +107,6 @@ const timeFormat = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '
 export function HistoryTab() {
   const history = useStore((s) => s.history);
   const clearHistory = useStore((s) => s.clearHistory);
-  const [confirmClear, setConfirmClear] = useState(false);
   if (history.length === 0) {
     return (
       <EmptyState emoji="🕰️" title="No picks yet">
@@ -126,7 +126,8 @@ export function HistoryTab() {
           <p className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">{day}</p>
           <ul className="divide-y divide-border rounded-2xl border border-border bg-surface">
             {entries.map((h) => {
-              const to = h.kind === 'cook' && getRecipe(h.refId) ? `/cook/recipe/${h.refId}` : null;
+              const meal = h.kind === 'cook' ? mealIdOf(h.refId) : null;
+              const to = meal ? `/cook/meal/${meal}` : h.kind === 'cook' && getRecipe(h.refId) ? `/cook/recipe/${h.refId}` : null;
               return (
                 <li key={`${h.at}-${h.refId}`} className="flex items-center gap-3 px-3 py-2.5">
                   <span className="text-xl" aria-hidden>
@@ -150,27 +151,9 @@ export function HistoryTab() {
           </ul>
         </section>
       ))}
-      {confirmClear ? (
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="danger"
-            size="sm"
-            onClick={() => {
-              clearHistory();
-              setConfirmClear(false);
-            }}
-          >
-            <Trash2 /> Yes, clear all {history.length}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => setConfirmClear(false)}>
-            Cancel
-          </Button>
-        </div>
-      ) : (
-        <Button variant="ghost" size="sm" onClick={() => setConfirmClear(true)}>
-          <Trash2 /> Clear history
-        </Button>
-      )}
+      <HoldButton variant="ghost" size="sm" onConfirm={clearHistory} confirmText={`Clear all ${history.length} picks from your history?`}>
+        <Trash2 /> Hold to clear history
+      </HoldButton>
     </div>
   );
 }

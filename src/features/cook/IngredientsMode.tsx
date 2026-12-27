@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/primitives';
 import { SuggestInput } from '@/components/ui/SuggestInput';
 import { cn } from '@/utils/cn';
+import { HoldButton } from '@/components/ui/hold-button';
 
 const SUGGESTIONS = INGREDIENTS.filter((i) => !i.staple).map((i) => i.name);
 
@@ -19,7 +20,6 @@ export function PantryEditor({ autoFocus = false }: { autoFocus?: boolean }) {
   const removeFromPantry = useStore((s) => s.removeFromPantry);
   const setPantry = useStore((s) => s.setPantry);
   const [text, setText] = useState('');
-  const [confirmClear, setConfirmClear] = useState(false);
   const listId = useId();
 
   const add = (value: string) => {
@@ -69,27 +69,9 @@ export function PantryEditor({ autoFocus = false }: { autoFocus?: boolean }) {
             <p className="text-sm font-semibold">
               In your kitchen <span className="text-muted">({pantry.length})</span>
             </p>
-            {confirmClear ? (
-              <span className="flex gap-2">
-                <Button
-                  variant="danger"
-                  size="sm"
-                  onClick={() => {
-                    setPantry([]);
-                    setConfirmClear(false);
-                  }}
-                >
-                  Yes, clear all {pantry.length}
-                </Button>
-                <Button variant="ghost" size="sm" onClick={() => setConfirmClear(false)}>
-                  Cancel
-                </Button>
-              </span>
-            ) : (
-              <Button variant="link" size="sm" onClick={() => setConfirmClear(true)}>
-                Clear all
-              </Button>
-            )}
+            <HoldButton variant="ghost" size="sm" onConfirm={() => setPantry([])} confirmText={`Clear all ${pantry.length} ingredients?`}>
+              Hold to clear all
+            </HoldButton>
           </div>
           <ul className="flex flex-wrap gap-1.5">
             {pantry.map((id) => (

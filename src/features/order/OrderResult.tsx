@@ -17,6 +17,7 @@ import { DIET_LABEL, SPICE_LABEL, cuisineLabel } from '@/features/shared/labels'
 import { DietDot } from '@/features/cook/CookResult';
 import { NotForMeButton } from '@/features/shared/NotForMe';
 import { useDeliveryLocation } from './DeliveryArea';
+import { LiquidHeart } from '@/components/ui/liquid-heart';
 
 interface Restaurant {
   id: string;
@@ -92,7 +93,7 @@ export function OrderResult({ item, onSpinAgain, spinning }: { item: OrderItem; 
               <RotateCcw /> Choose another
             </Button>
             <Button variant="outline" aria-pressed={fav} onClick={() => toggleFavorite(item.id)}>
-              <Heart className={cn(fav && 'fill-current text-accent')} /> {fav ? 'Saved' : 'Save'}
+              <LiquidHeart filled={fav} className={cn(fav && 'text-accent')} /> {fav ? 'Saved' : 'Save'}
             </Button>
             <NotForMeButton id={item.id} name={item.name} />
           </div>

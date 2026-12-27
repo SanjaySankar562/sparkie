@@ -10,6 +10,8 @@ const MAX_RESULTS = 10;
 export interface MealDbAdapter {
   search(query: string): Promise<MealSummary[]>;
   meal(id: string): Promise<Meal | null>;
+  /** Every dish of one cuisine, by its country name (WORLD_CUISINES). */
+  byCountry(country: string): Promise<MealSummary[]>;
 }
 
 type RawMeal = Record<string, unknown>;
@@ -72,6 +74,10 @@ export function createMealDb(apiKey: string, fetchImpl: typeof fetch = fetch): M
     async meal(id) {
       const [raw] = await meals(`lookup.php?i=${encodeURIComponent(id)}`);
       return raw ? toMeal(raw) : null;
+    },
+    async byCountry(country) {
+      const found = await meals(`filter.php?a=${encodeURIComponent(country)}`);
+      return found.map(toSummary).filter((m): m is MealSummary => m !== null);
     },
   };
 }

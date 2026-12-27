@@ -190,3 +190,117 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Pick button: while the wheel spins it squashes into a bar (PickButton.tsx), then turns back. */
+.pick-button-bg {
+  transition: transform 320ms cubic-bezier(0.3, 0.7, 0.3, 1), opacity 240ms ease;
+}
+.pick-button-label {
+  transition: opacity 200ms ease;
+}
+.pick-button[data-bar] .pick-button-bg {
+  transform: scaleY(0.14);
+  opacity: 0.22;
+}
+.pick-button[data-bar] .pick-button-label {
+  opacity: 0;
+}
+
+/* Tab pill glide (glide-pill.tsx): the edge in front moves first, the back edge catches up. */
+@property --glide-l {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --glide-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.glide-pill {
+  left: var(--glide-l);
+  width: calc(var(--glide-r) - var(--glide-l));
+  transition: opacity 200ms ease;
+}
+.glide-pill[data-ready] {
+  transition-property: --glide-l, --glide-r, opacity;
+  transition-duration: 440ms, 220ms, 200ms;
+  transition-timing-function: cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.glide-pill[data-ready][data-dir='left'] {
+  transition-duration: 220ms, 440ms, 200ms;
+}
+
+/* Skeleton handoff: a highlight sweeps across the placeholder; the content that replaces it is
+   uncovered by the same sweep, so there's no hard swap. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface-2);
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-fg) 8%, transparent), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+/* The mask lives only in the keyframes, so once revealed nothing (focus outlines included) is clipped. */
+.reveal {
+  mask-size: 250% 100%;
+  mask-repeat: no-repeat;
+  animation: reveal 650ms ease-out;
+}
+@keyframes reveal {
+  from {
+    mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+    mask-position: 100% 0;
+  }
+  to {
+    mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+    mask-position: 0 0;
+  }
+}
+
+/* Origin aware menu: a suggestion list grows out of the box it belongs to. */
+.menu-in {
+  transform-origin: top center;
+  animation: menu-in 160ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97, 0.9);
+  }
+}
+
+/* Search expand: the header icon box unrolls into the Search field and the icon slides to its left end. */
+::view-transition-group(search-field),
+::view-transition-group(search-icon) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+::view-transition-group(search-field) {
+  overflow: clip;
+  border-radius: 0.75rem;
+}
+::view-transition-old(search-field),
+::view-transition-new(search-field) {
+  width: auto;
+  height: 100%;
+  object-fit: none;
+  object-position: left center;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

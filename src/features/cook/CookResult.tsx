@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
-import { BookOpen, Check, ChefHat, Clock, Flame, Heart, Plus, RotateCcw, Share2, Users } from 'lucide-react';
+import { BookOpen, Check, ChefHat, Clock, Flame, Plus, RotateCcw, Share2, Users } from 'lucide-react';
 import type { Recipe } from '@/types/food';
 import { getRecipe } from '@/services/recipes/catalog';
 import { needsPairing, suggestPairings, type SideSuggestion } from '@/services/food-pairings/pairing';
@@ -17,6 +17,7 @@ import { cn } from '@/utils/cn';
 import { COST_LABEL, DIET_DOT, DIET_LABEL, SPICE_LABEL, cuisineLabel, labelFor, CATEGORY_OPTIONS } from '@/features/shared/labels';
 import { NotForMeButton } from '@/features/shared/NotForMe';
 import { AddMissingButton, CookingOrder, IngredientList, useMeal } from './MealPlanView';
+import { LiquidHeart } from '@/components/ui/liquid-heart';
 
 export function recipeUrl(recipe: Recipe, people: number, sides: readonly Recipe[]) {
   const q = new URLSearchParams({ people: String(people) });
@@ -153,7 +154,7 @@ export function CookResult({ recipe, onSpinAgain, spinning, match }: CookResultP
               </Link>
             </Button>
             <Button variant="outline" aria-pressed={fav} onClick={() => toggleFavorite(recipe.id)}>
-              <Heart className={cn(fav && 'fill-current text-accent')} /> {fav ? 'Saved' : 'Save'}
+              <LiquidHeart filled={fav} className={cn(fav && 'text-accent')} /> {fav ? 'Saved' : 'Save'}
             </Button>
             <Button
               variant="outline"

@@ -14,6 +14,7 @@ import { ChipGroup, FieldLabel, Segmented } from '@/components/ui/choice';
 import { Button } from '@/components/ui/button';
 import { Card, Input, Notice, SectionTitle, SwitchRow } from '@/components/ui/primitives';
 import { TmdbCredit } from '@/features/watch/TmdbCredit';
+import { HoldButton } from '@/components/ui/hold-button';
 
 function InstallCard() {
   const { canInstall, install, installed } = useInstallPrompt();
@@ -47,7 +48,6 @@ function AccountCard() {
   const [email, setEmail] = useState('');
   const [sending, setSending] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   // Blocks a second tap: it would fail on the deleted account and turn sync back on.
   const [deleting, setDeleting] = useState(false);
   // With the server's admin key the whole account goes; without it, only the synced data.
@@ -72,7 +72,6 @@ function AccountCard() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Couldn’t delete it. Try again.');
     }
-    setConfirmDelete(false);
     setDeleting(false);
   };
 
@@ -146,15 +145,14 @@ function AccountCard() {
             >
               <LogOut /> Sign out
             </Button>
-            {confirmDelete ? (
-              <Button variant="danger" onClick={removeFromCloud} disabled={deleting}>
-                <Trash2 /> {deleting ? 'Deleting…' : fullDelete ? 'Confirm: delete account and cloud copy' : 'Confirm: delete cloud copy'}
-              </Button>
-            ) : (
-              <Button variant="ghost" onClick={() => setConfirmDelete(true)}>
-                {fullDelete ? 'Delete my account' : 'Delete my cloud data'}
-              </Button>
-            )}
+            <HoldButton
+              variant="ghost"
+              onConfirm={() => void removeFromCloud()}
+              disabled={deleting}
+              confirmText={fullDelete ? 'Delete your account and its cloud copy? This can’t be undone.' : 'Delete your cloud copy? This can’t be undone.'}
+            >
+              <Trash2 /> {deleting ? 'Deleting…' : fullDelete ? 'Hold to delete my account' : 'Hold to delete my cloud data'}
+            </HoldButton>
           </div>
         </div>
       )}
@@ -166,7 +164,6 @@ function AccountCard() {
 function DataCard() {
   const resetAll = useStore((s) => s.resetAll);
   const signedIn = useAuth((s) => s.status === 'signed-in');
-  const [confirm, setConfirm] = useState(false);
   const exportData = () => {
     const blob = new Blob([JSON.stringify(pickData(useStore.getState()), null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -189,33 +186,22 @@ function DataCard() {
         <Button variant="outline" onClick={exportData}>
           <Download /> Export as JSON
         </Button>
-        {confirm ? (
-          <>
-            <Button
-              variant="danger"
-              onClick={async () => {
-                // Reset this device only: stop syncing first so the empty state is never uploaded.
-                if (signedIn) {
-                  stopCloudSync();
-                  await signOut();
-                }
-                resetAll();
-                forgetSyncStamps(); // so the next sign-in downloads the cloud copy instead of erasing it
-                setConfirm(false);
-                toast.success(signedIn ? 'Signed out and reset this device. Your cloud copy is kept.' : 'Everything on this device was reset');
-              }}
-            >
-              <Trash2 /> {signedIn ? 'Yes, sign out and erase this device' : 'Yes, erase everything'}
-            </Button>
-            <Button variant="ghost" onClick={() => setConfirm(false)}>
-              Cancel
-            </Button>
-          </>
-        ) : (
-          <Button variant="ghost" onClick={() => setConfirm(true)}>
-            Reset everything…
-          </Button>
-        )}
+        <HoldButton
+          variant="ghost"
+          confirmText={signedIn ? 'Sign out and erase everything on this device? Your cloud copy is kept.' : 'Erase everything on this device? This can’t be undone.'}
+          onConfirm={async () => {
+            // Reset this device only: stop syncing first so the empty state is never uploaded.
+            if (signedIn) {
+              stopCloudSync();
+              await signOut();
+            }
+            resetAll();
+            forgetSyncStamps(); // so the next sign-in downloads the cloud copy instead of erasing it
+            toast.success(signedIn ? 'Signed out and reset this device. Your cloud copy is kept.' : 'Everything on this device was reset');
+          }}
+        >
+          <Trash2 /> {signedIn ? 'Hold to sign out and erase' : 'Hold to reset everything'}
+        </HoldButton>
       </div>
     </Card>
   );

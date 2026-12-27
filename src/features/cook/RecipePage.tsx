@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { ArrowLeft, Check, Clock, Heart, Plus, Share2, Users } from 'lucide-react';
+import { ArrowLeft, Check, Clock, Plus, Share2, Users } from 'lucide-react';
 import type { Recipe } from '@/types/food';
 import { getRecipe } from '@/services/recipes/catalog';
 import { needsPairing } from '@/services/food-pairings/pairing';
@@ -14,6 +14,7 @@ import { cn } from '@/utils/cn';
 import { COST_LABEL, DIET_LABEL, cuisineLabel } from '@/features/shared/labels';
 import { AddMissingButton, CookingOrder, IngredientList, MealSteps, useMeal } from './MealPlanView';
 import { DietDot, recipeUrl, usePairings } from './CookResult';
+import { LiquidHeart } from '@/components/ui/liquid-heart';
 
 export default function RecipePage() {
   const { id = '' } = useParams();
@@ -102,7 +103,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
           </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" aria-pressed={fav} onClick={() => toggleFavorite(recipe.id)}>
-              <Heart className={cn(fav && 'fill-current text-accent')} /> {fav ? 'Saved' : 'Save to favourites'}
+              <LiquidHeart filled={fav} className={cn(fav && 'text-accent')} /> {fav ? 'Saved' : 'Save to favourites'}
             </Button>
             <AddMissingButton ingredients={meal.ingredients} />
             <Button

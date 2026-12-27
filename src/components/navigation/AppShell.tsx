@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useRef } from 'react';
 import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { ChefHat, Clapperboard, Download, Moon, Search, ShoppingBag, Sun, UserRound, WifiOff, type LucideIcon } from 'lucide-react';
 import { useOnline } from '@/hooks/useOnline';
@@ -7,6 +7,7 @@ import { useStore } from '@/services/storage/store';
 import { Spinner } from '@/components/ui/primitives';
 import { Button } from '@/components/ui/button';
 import { UpdatePrompt } from '@/components/shared/UpdatePrompt';
+import { GlidePill } from '@/components/ui/glide-pill';
 import { cn } from '@/utils/cn';
 
 // Loaded after the page, so the chat adds nothing to the first load.
@@ -63,6 +64,7 @@ export function AppShell() {
   const accent = ['cook', 'order', 'watch', 'you'].includes(section) ? section : 'cook';
   const { canInstall, install } = useInstallPrompt();
   const current = NAV.find((n) => pathname.startsWith(n.to));
+  const bottomNav = useRef<HTMLElement>(null);
 
   return (
     <div data-accent={accent} className="min-h-dvh md:grid md:grid-cols-[15rem_1fr] lg:grid-cols-[16.5rem_1fr]">
@@ -130,9 +132,9 @@ export function AppShell() {
                   <Download />
                 </Button>
               )}
-              <Button variant="ghost" size="icon" asChild>
-                <NavLink to="/search" aria-label="Search">
-                  <Search />
+              <Button variant="ghost" size="icon" asChild className={cn(section !== 'search' && '[view-transition-name:search-field]')}>
+                <NavLink to="/search" aria-label="Search" viewTransition>
+                  <Search className={cn(section !== 'search' && '[view-transition-name:search-icon]')} />
                 </NavLink>
               </Button>
               <ThemeToggle />
@@ -159,7 +161,8 @@ export function AppShell() {
       </div>
 
       {/* Mobile bottom navigation */}
-      <nav aria-label="Main" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/92 backdrop-blur-md md:hidden">
+      <nav ref={bottomNav} aria-label="Main" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/92 backdrop-blur-md md:hidden">
+        <GlidePill container={bottomNav} selector="[aria-current=page] [data-glide]" activeKey={pathname} className="top-2.5 h-7 rounded-full bg-accent-soft" />
         <ul className="grid grid-cols-4">
           {NAV.map(({ to, label, icon: Icon }) => (
             <li key={to}>
@@ -169,14 +172,10 @@ export function AppShell() {
                   cn('flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium transition-colors', isActive ? 'text-accent' : 'text-muted')
                 }
               >
-                {({ isActive }) => (
-                  <>
-                    <span className={cn('grid h-7 w-12 place-items-center rounded-full transition-colors', isActive && 'bg-accent-soft')}>
-                      <Icon className="size-5" aria-hidden />
-                    </span>
-                    {label}
-                  </>
-                )}
+                <span data-glide className="relative grid h-7 w-12 place-items-center rounded-full">
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                {label}
               </NavLink>
             </li>
           ))}

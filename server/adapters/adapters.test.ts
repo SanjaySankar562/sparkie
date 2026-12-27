@@ -295,4 +295,13 @@ describe('TheMealDB adapter', () => {
     expect(await db.meal('1')).toBeNull();
     await expect(createMealDb('1', (async () => json({}, 500)) as typeof fetch).search('dal')).rejects.toMatchObject({ status: 502 });
   });
+
+  it('filters a cuisine by country name and keeps every dish', async () => {
+    const rows = Array.from({ length: 15 }, (_, i) => ({ idMeal: String(52700 + i), strMeal: `Dish ${i}`, strMealThumb: 'https://evil.example/x.jpg', strArea: 'Indian' }));
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL) => json({ meals: rows }));
+    const found = await createMealDb('1', fetchMock as typeof fetch).byCountry('United States');
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('filter.php?a=United%20States');
+    expect(found).toHaveLength(15);
+    expect(found[0]).toEqual({ id: '52700', name: 'Dish 0', category: null, area: 'Indian', photo: null });
+  });
 });

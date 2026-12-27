@@ -77,7 +77,7 @@ export function SuggestInput({ value, onValueChange, suggestions, onPick, classN
         }}
       />
       {shown && (
-        <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-pop">
+        <ul id={listId} role="listbox" className="menu-in absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-pop">
           {matches.map((m, i) => (
             <li
               key={m}

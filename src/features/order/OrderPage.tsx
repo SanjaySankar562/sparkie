@@ -6,6 +6,7 @@ import { countActiveOrderFilters, filterOrderItems } from '@/services/restaurant
 import { recentIds, useStore } from '@/services/storage/store';
 import { Wheel } from '@/components/wheel-picker/Wheel';
 import { useWheelPicker } from '@/components/wheel-picker/useWheelPicker';
+import { PickButton } from '@/components/wheel-picker/PickButton';
 import { PickerLayout } from '@/components/filters/PickerLayout';
 import { ErrorBoundary } from '@/components/shared/Errors';
 import { Button } from '@/components/ui/button';
@@ -87,9 +88,9 @@ export default function OrderPage() {
             onSpin={(direction) => void picker.spin(direction)}
             announcement={picker.announcement}
           />
-          <Button size="xl" className="w-full max-w-[26rem]" onClick={() => void picker.spin()} disabled={spinning || items.length === 0}>
-            <Dices /> {spinning ? 'Spinning…' : 'Pick My Food'}
-          </Button>
+          <PickButton onClick={() => void picker.spin()} spinning={spinning} disabled={items.length === 0}>
+            <Dices /> Pick My Food
+          </PickButton>
           {lean && <p className="text-center text-xs text-subtle">{lean}</p>}
           <p className="text-center text-sm text-muted" aria-live="polite">
             {pool.length} option{pool.length === 1 ? '' : 's'} match{pool.length === 1 ? 'es' : ''} your filters{pool.length > 12 ? ' — any of them can win' : ''}.

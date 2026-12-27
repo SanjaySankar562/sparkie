@@ -265,7 +265,8 @@ describe('readEnv', () => {
 describe('TheMealDB endpoints', () => {
   const search = vi.fn<MealDbAdapter['search']>(async () => []);
   const meal = vi.fn<MealDbAdapter['meal']>(async () => null);
-  const app = createApp(env, { tmdb: null, places: null, meals: { search, meal } });
+  const byCountry = vi.fn<MealDbAdapter['byCountry']>(async () => []);
+  const app = createApp(env, { tmdb: null, places: null, meals: { search, meal, byCountry } });
 
   it('searches by a trimmed name of at least 2 letters', async () => {
     expect((await app.request('/api/meals/search?q=%20dal%20')).status).toBe(200);
@@ -277,5 +278,12 @@ describe('TheMealDB endpoints', () => {
     expect((await app.request('/api/meals/52785')).status).toBe(404);
     expect(meal).toHaveBeenCalledWith('52785');
     expect((await app.request('/api/meals/abc')).status).toBe(400);
+  });
+
+  it('lists a cuisine by its country name, and only a cuisine on the list', async () => {
+    expect((await app.request('/api/meals/area/United%20States')).status).toBe(200);
+    expect(byCountry).toHaveBeenCalledWith('United States');
+    expect((await app.request('/api/meals/area/Indian')).status).toBe(400);
+    expect(byCountry).toHaveBeenCalledTimes(1);
   });
 });

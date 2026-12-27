@@ -27,10 +27,10 @@ function uniqueById<T extends WheelItem>(items: readonly T[]): T[] {
 
 // How many rows a spin rolls past before it slows into the winner, and how long it takes.
 const SPIN_ROWS = 64;
-const SPIN_SECONDS = 6.5;
+export const SPIN_SECONDS = 6.5;
 // Speed curve: a fast start, then a long, slow crawl over the last few rows, so you're kept
 // guessing which one it will stop on.
-const SPIN_EASE = [0.1, 0.75, 0.04, 1] as const;
+export const SPIN_EASE = [0.1, 0.75, 0.04, 1] as const;
 
 /**
  * Picker state machine. The winner is chosen from the full eligible pool *before* the animation

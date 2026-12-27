@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { Search } from 'lucide-react';
 import { SEARCH_LIMIT, searchDishes } from '@/services/search/search';
 import { useHealth } from '@/hooks/useHealth';
-import { Input, Notice, Spinner } from '@/components/ui/primitives';
+import { Input, Notice, SkeletonList } from '@/components/ui/primitives';
 import { VoiceButton } from '@/components/shared/VoiceButton';
 import { useMealSearch, useTitleSearch } from './useTitleSearch';
 
@@ -26,14 +27,19 @@ export default function SearchPage() {
       <title>Search · Sparkie</title>
       <h1 className="text-3xl font-bold md:text-4xl">Search</h1>
       <div className="flex gap-2">
-        <Input
-          type="search"
-          autoFocus
-          aria-label={live ? 'Search dishes, films and series' : 'Search dishes'}
-          placeholder={live ? 'Dish, ingredient, cuisine or film' : 'Dish, ingredient or cuisine'}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
+        {/* Search expand: the header's search icon unrolls into this box (view transition names, index.css). */}
+        <div className="relative flex-1 [view-transition-name:search-field]">
+          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted [view-transition-name:search-icon]" />
+          <Input
+            className="pl-9"
+            type="search"
+            autoFocus
+            aria-label={live ? 'Search dishes, films and series' : 'Search dishes'}
+            placeholder={live ? 'Dish, ingredient, cuisine or film' : 'Dish, ingredient or cuisine'}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
         <VoiceButton label="Search by voice" onText={setQuery} />
       </div>
       {query.trim() && (
@@ -60,11 +66,11 @@ export default function SearchPage() {
       {meals.status !== 'idle' && (
         <section className="space-y-2" aria-live="polite">
           <h2 className="text-sm font-semibold">More recipes, from TheMealDB</h2>
-          {meals.status === 'loading' && <Spinner label="Searching more recipes" />}
+          {meals.status === 'loading' && <SkeletonList label="Searching more recipes" />}
           {meals.status === 'error' && <Notice tone="warning">{meals.message}</Notice>}
           {meals.status === 'done' && meals.results.length === 0 && <p className="text-sm text-muted">No recipes there either.</p>}
           {meals.status === 'done' && meals.results.length > 0 && (
-            <ul className="divide-y divide-border rounded-2xl border border-border bg-surface">
+            <ul className="reveal divide-y divide-border rounded-2xl border border-border bg-surface">
               {meals.results.map((m) => (
                 <li key={m.id}>
                   <Link to={`/cook/meal/${m.id}`} className="flex items-center gap-3 p-3 hover:bg-surface-2">
@@ -86,11 +92,11 @@ export default function SearchPage() {
       {live && titles.status !== 'idle' && (
         <section className="space-y-2" aria-live="polite">
           <h2 className="text-sm font-semibold">Films and series</h2>
-          {titles.status === 'loading' && <Spinner label="Searching films and series" />}
+          {titles.status === 'loading' && <SkeletonList label="Searching films and series" />}
           {titles.status === 'error' && <Notice tone="warning">{titles.message}</Notice>}
           {titles.status === 'done' && titles.results.length === 0 && <p className="text-sm text-muted">No films or series match that.</p>}
           {titles.status === 'done' && titles.results.length > 0 && (
-            <ul className="divide-y divide-border rounded-2xl border border-border bg-surface">
+            <ul className="reveal divide-y divide-border rounded-2xl border border-border bg-surface">
               {titles.results.map((t) => (
                 <li key={t.id}>
                   <Link to="/watch" state={{ title: t }} className="flex items-center gap-3 p-3 hover:bg-surface-2">

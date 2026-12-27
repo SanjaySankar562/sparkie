@@ -4,7 +4,7 @@ import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { api, ApiError } from '@/services/api/client';
 import { mealPageUrl, type Meal } from '@/services/meals/types';
 import { Button } from '@/components/ui/button';
-import { Card, EmptyState, Spinner } from '@/components/ui/primitives';
+import { Card, EmptyState } from '@/components/ui/primitives';
 
 type State = { status: 'loading' } | { status: 'done'; meal: Meal } | { status: 'error'; message: string; missing: boolean };
 
@@ -38,9 +38,19 @@ export default function MealDbPage() {
 
   if (state.status === 'loading') {
     return (
-      <div className="mx-auto max-w-lg px-4 pt-16 pb-6 md:px-8">
+      <div role="status" className="w-full max-w-6xl px-4 pt-5 md:px-8 md:pt-8">
         <title>Recipe · Sparkie</title>
-        <Spinner label="Loading the recipe" />
+        <span className="sr-only">Loading the recipe</span>
+        {back}
+        <div aria-hidden className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+          <div className="skeleton aspect-[4/3] w-full rounded-3xl" />
+          <div className="space-y-3">
+            <div className="skeleton h-4 w-1/3 rounded" />
+            <div className="skeleton h-9 w-3/4 rounded-lg" />
+            <div className="skeleton h-4 w-full rounded" />
+            <div className="skeleton h-4 w-5/6 rounded" />
+          </div>
+        </div>
       </div>
     );
   }
@@ -71,7 +81,7 @@ export default function MealDbPage() {
   return (
     <article className="w-full max-w-6xl px-4 pt-5 md:px-8 md:pt-8">
       {back}
-      <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+      <div className="reveal grid gap-6 lg:grid-cols-[1.1fr_1fr]">
         {meal.photo ? (
           <img src={meal.photo} alt={meal.name} className="aspect-[4/3] w-full rounded-3xl object-cover" />
         ) : (

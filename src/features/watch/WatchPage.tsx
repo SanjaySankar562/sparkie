@@ -12,6 +12,7 @@ import { languageName } from '@/utils/format';
 import { MOMENT_BOOST, watchLean } from '@/utils/moment';
 import { Wheel } from '@/components/wheel-picker/Wheel';
 import { useWheelPicker } from '@/components/wheel-picker/useWheelPicker';
+import { PickButton } from '@/components/wheel-picker/PickButton';
 import { PickerLayout } from '@/components/filters/PickerLayout';
 import { ErrorBoundary } from '@/components/shared/Errors';
 import { Button } from '@/components/ui/button';
@@ -108,9 +109,9 @@ export default function WatchPage() {
             announcement={picker.announcement}
             disabled={loading}
           />
-          <Button size="xl" className="w-full max-w-[26rem]" onClick={() => void picker.spin()} disabled={spinning || loading || items.length === 0}>
-            {loading ? <Spinner label="Loading titles" /> : <Dices />} {spinning ? 'Spinning…' : loading ? 'Finding titles…' : 'Pick Something to Watch'}
-          </Button>
+          <PickButton onClick={() => void picker.spin()} spinning={spinning} disabled={loading || items.length === 0}>
+            {loading ? <Spinner label="Loading titles" /> : <Dices />} {loading ? 'Finding titles…' : 'Pick Something to Watch'}
+          </PickButton>
           {lean && <p className="text-center text-xs text-subtle">{lean}</p>}
           {state.status === 'ready' && (
             <p className="text-center text-sm text-muted" aria-live="polite">

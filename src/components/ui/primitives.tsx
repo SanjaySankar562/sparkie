@@ -42,16 +42,28 @@ function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimiti
   return <LabelPrimitive.Root className={cn('text-sm font-medium text-fg', className)} {...props} />;
 }
 
-export function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimitive.Root>) {
+const SQUASH_MS = 320;
+
+export function Switch({ className, checked, ...props }: React.ComponentProps<typeof SwitchPrimitive.Root>) {
+  const thumb = React.useRef<HTMLSpanElement>(null);
+  const was = React.useRef(checked);
+  // Toggle squash: the knob stretches while it slides, then lands round. Not on first render.
+  React.useEffect(() => {
+    if (was.current === checked) return;
+    was.current = checked;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    thumb.current?.animate([{ scale: '1 1' }, { scale: '1.4 0.86', offset: 0.4 }, { scale: '1 1' }], { duration: SQUASH_MS, easing: 'cubic-bezier(.3,.7,.3,1)' });
+  }, [checked]);
   return (
     <SwitchPrimitive.Root
+      checked={checked}
       className={cn(
         'peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-surface-3 transition-colors data-[state=checked]:bg-accent disabled:opacity-50',
         className,
       )}
       {...props}
     >
-      <SwitchPrimitive.Thumb className="pointer-events-none block size-5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-5" />
+      <SwitchPrimitive.Thumb ref={thumb} className="pointer-events-none block size-5 rounded-full bg-white shadow transition-[translate] duration-300 ease-[cubic-bezier(.3,.7,.3,1)] data-[state=checked]:translate-x-5" />
     </SwitchPrimitive.Root>
   );
 }
@@ -65,6 +77,24 @@ export function SwitchRow({ id, label, hint, checked, onCheckedChange }: { id: s
         {hint && <p className="text-xs text-muted">{hint}</p>}
       </div>
       <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+    </div>
+  );
+}
+
+/** Skeleton handoff: shimmering rows shaped like a result list. The list that replaces them uses `reveal`. */
+export function SkeletonList({ label, rows = 3 }: { label: string; rows?: number }) {
+  return (
+    <div role="status" className="divide-y divide-border rounded-2xl border border-border bg-surface">
+      <span className="sr-only">{label}</span>
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} aria-hidden className="flex items-center gap-3 p-3">
+          <span className="skeleton size-8 rounded-lg" />
+          <span className="flex-1 space-y-1.5">
+            <span className="skeleton block h-3.5 w-2/3 rounded" />
+            <span className="skeleton block h-3 w-1/3 rounded" />
+          </span>
+        </div>
+      ))}
     </div>
   );
 }

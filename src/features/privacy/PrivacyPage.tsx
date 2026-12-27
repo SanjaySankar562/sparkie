@@ -3,7 +3,7 @@ import { Card, SectionTitle } from '@/components/ui/primitives';
 
 // Fill in before a public launch: where people can ask about or delete their data.
 const CONTACT_EMAIL = '';
-const UPDATED = '26 December 2026';
+const UPDATED = '27 December 2026';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -84,7 +84,7 @@ export default function PrivacyPage() {
       <Section title="Photos, posters, recipes and film data">
         <p>
           Dish photos load straight from <strong>Wikipedia and Wikimedia Commons</strong>, photos of TheMealDB recipes from <strong>TheMealDB</strong>, and film posters from <strong>TMDB</strong>. As with any image on the web, those
-          services see your IP address when your browser fetches them. Film searches, including the words you type in Search, go through our server to TMDB and don’t include anything about you. When Sparkie’s own dishes don’t match what you search for (in Search or the chat), the words go the same way to <strong>TheMealDB</strong> to look for more recipes.
+          services see your IP address when your browser fetches them. Film searches, including the words you type in Search, go through our server to TMDB and don’t include anything about you. When Sparkie’s own dishes don’t match what you search for (in Search or the chat), the words go the same way to <strong>TheMealDB</strong> to look for more recipes. With World dishes on in Cook, the cuisine you choose goes that way too.
         </p>
       </Section>
 

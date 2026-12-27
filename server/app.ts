@@ -15,6 +15,7 @@ import { createGemini, type ChatAdapter } from './adapters/gemini.ts';
 import { createMealDb, type MealDbAdapter } from './adapters/mealdb.ts';
 import { createSupabaseAccounts, type AccountsAdapter } from './adapters/accounts-supabase.ts';
 import { CHAT_KINDS, CHAT_LIMITS } from '../src/services/chat/types.ts';
+import { WORLD_CUISINES } from '../src/services/meals/types.ts';
 
 export interface AppDeps {
   tmdb?: TmdbAdapter | null;
@@ -251,6 +252,13 @@ export function createApp(env: ServerEnv, deps: AppDeps = {}) {
     if (!meals) throw notConfigured('Recipe search');
     const q = parse(z.string().trim().min(2).max(100), c.req.query('q') ?? '');
     return c.json({ results: await meals.search(q) });
+  });
+
+  app.get('/api/meals/area/:country', async (c) => {
+    if (!meals) throw notConfigured('Recipe search');
+    const country = c.req.param('country');
+    if (!WORLD_CUISINES.some((w) => w.country === country)) throw new PublicError(400, 'invalid_request', 'Not a cuisine Sparkie knows.');
+    return c.json({ results: await meals.byCountry(country) });
   });
 
   app.get('/api/meals/:id', async (c) => {
