@@ -249,7 +249,7 @@ export function SettingsTab() {
           <ChipGroup<PlatformId> label="Delivery apps" options={DELIVERY_PLATFORMS.map((p) => ({ value: p.id, label: p.name }))} value={settings.orderPlatforms} onChange={(orderPlatforms) => setSettings({ orderPlatforms })} />
         </div>
         <SwitchRow id="set-sound" label="Sound effects" hint="Ticks while the wheel spins and a jingle when it lands" checked={settings.sound} onCheckedChange={(sound) => setSettings({ sound })} />
-        <SwitchRow id="set-time" label="Suit picks to the time" hint="Breakfast dishes are more likely in the morning, films at the weekend. Nothing is ruled out." checked={settings.timeAware} onCheckedChange={(timeAware) => setSettings({ timeAware })} />
+        <SwitchRow id="set-time" label="Suit picks to the time" hint="Cook and Order open on the kind of food for the time, such as snacks at tea time, unless you saved your own. Films are more likely at the weekend." checked={settings.timeAware} onCheckedChange={(timeAware) => setSettings({ timeAware })} />
         <SwitchRow id="set-repeats" label="Allow repeat picks" hint="Off: the wheel avoids your last 5 picks in each tab" checked={settings.allowRepeats} onCheckedChange={(allowRepeats) => setSettings({ allowRepeats })} />
         <SwitchRow
           id="set-area"

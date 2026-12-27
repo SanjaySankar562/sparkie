@@ -9,6 +9,7 @@ import { Wheel } from '@/components/wheel-picker/Wheel';
 import { useWheelPicker } from '@/components/wheel-picker/useWheelPicker';
 import { PickButton } from '@/components/wheel-picker/PickButton';
 import { PickerLayout } from '@/components/filters/PickerLayout';
+import { TimePickNote } from '@/features/shared/timePicks';
 import { ErrorBoundary } from '@/components/shared/Errors';
 import { Segmented } from '@/components/ui/choice';
 import { Button } from '@/components/ui/button';
@@ -113,6 +114,7 @@ export default function CookPage() {
       onSaveDefaults={() => saveDefaults('cook')}
       above={
         <div className="mb-6 space-y-4">
+          <TimePickNote which="cook" />
           <Segmented
             label="How to pick"
             value={mode}

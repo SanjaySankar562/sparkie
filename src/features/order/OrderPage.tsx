@@ -8,6 +8,7 @@ import { Wheel } from '@/components/wheel-picker/Wheel';
 import { useWheelPicker } from '@/components/wheel-picker/useWheelPicker';
 import { PickButton } from '@/components/wheel-picker/PickButton';
 import { PickerLayout } from '@/components/filters/PickerLayout';
+import { TimePickNote } from '@/features/shared/timePicks';
 import { ErrorBoundary } from '@/components/shared/Errors';
 import { Button } from '@/components/ui/button';
 import { Card, EmptyState } from '@/components/ui/primitives';
@@ -73,9 +74,12 @@ export default function OrderPage() {
       onReset={() => resetFilters('order')}
       onSaveDefaults={() => saveDefaults('order')}
       above={
-        <Card className="mb-6 p-4 md:p-5">
-          <DeliveryArea />
-        </Card>
+        <div className="mb-6 space-y-4">
+          <TimePickNote which="order" />
+          <Card className="p-4 md:p-5">
+            <DeliveryArea />
+          </Card>
+        </div>
       }
       wheel={
         <>

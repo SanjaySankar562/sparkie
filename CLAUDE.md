@@ -5,7 +5,7 @@ Mobile-first PWA that picks what to cook, order or watch. README.md has features
 ## Commands
 
 - `npm run dev`: Vite (5173) and the API server (8787) together
-- `npm test`: Vitest, 22 files and 185 tests, all passing
+- `npm test`: Vitest, 23 files and 192 tests, all passing
 - Windows: run tests from an uppercase drive path (`D:\...`, as PowerShell gives). From a lowercase one (Git Bash `cd /d/...` gives `d:\...`) Vitest loads itself twice and every file fails with "failed to find the current suite".
 - `npm run typecheck`, `npm run build`, `npm start` (production server serving `dist/`)
 
@@ -29,6 +29,7 @@ Mobile-first PWA that picks what to cook, order or watch. README.md has features
 - Every recipe's steps and description are written for Sparkie. Never copy recipe text from cookbooks or recipe sites, even free ones: dish names and ingredient lists may be used as reference only.
 - A new dish's `wiki` title must be the exact English Wikipedia article (for example `Machher jhol` and `Solkadhi`, not their common spellings), or the photo is missing.
 - Filters were cut down on 2026-12-18. Cook: no occasion section; categories are only breakfast, lunch, dinner, snacks, desserts, drinks (`COOK_CATEGORIES`); snack types are street, fried, baked, party, quick (`COOK_SNACK_TYPES`). Order: one budget, a max per person (`budgetMax`); no minimum, whole-order mode, meal size, sweet or savoury, or group. Watch: no country choice. No panel has "Allow repeats". Country and repeats live in You → Settings. Old saves and cloud copies are cleaned on load by `cookFiltersFrom` and `orderFiltersFrom`, so a removed choice can't narrow the wheel unseen. Recipes and order items keep their data for these fields.
+- Time picks (2026-12-27, `src/features/shared/timePicks.tsx`, run once per page load from `main.tsx`): while "Suit picks to the time" is on, Cook and Order open with the kind of food for the time chosen (Cook: breakfast, lunch, snacks 4–7 pm, dinner, snacks and desserts 11 pm–5 am; Order the same but snacks and street food at tea time and late night after 11 pm). Only `categories` changes. A non-empty saved default (`defaults.cook/order.categories`) wins. A note with Undo shows until the kind of food is changed. Side effect: with a kind of food on, TheMealDB dishes stay off the wheel (they join only when cuisine is the only filter).
 - Tapping "Use my ingredients" on Cook focuses the ingredients box (`holdKeyboard` in `CookPage.tsx` keeps the iPhone keyboard up until the box appears). Checked in headless Chrome only, not on a real phone.
 - The cooking plan labels the picked dish by its kind (Main, Snack, Dessert, Drink), not always "Main" (`src/features/cook/MealPlanView.tsx`).
 - Cloud sync merges with the cloud copy before uploading (`src/services/storage/merge.ts`). Never tested against a live Supabase project.
