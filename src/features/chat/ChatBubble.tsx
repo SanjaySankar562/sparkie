@@ -152,7 +152,7 @@ export default function ChatBubble() {
         size="icon"
         aria-label="Chat with Sparkie"
         onClick={() => setOpen(true)}
-        className="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 size-14 rounded-full shadow-pop md:right-6 md:bottom-6"
+        className="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 size-14 rounded-full shadow-accent-lg md:right-6 md:bottom-6"
       >
         <MessageCircle className="size-6" />
       </Button>

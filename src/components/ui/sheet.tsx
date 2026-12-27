@@ -22,9 +22,9 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
         <Dialog.Content
           className={cn(
             'fixed z-50 flex flex-col bg-surface shadow-pop focus:outline-none',
-            side === 'bottom' && 'inset-x-0 bottom-0 max-h-[88dvh] rounded-t-3xl',
+            side === 'bottom' && 'inset-x-0 bottom-0 max-h-[88svh] rounded-t-3xl',
             side === 'right' && 'inset-y-0 right-0 w-full max-w-md',
-            side === 'responsive' && 'inset-x-0 bottom-0 max-h-[88dvh] rounded-t-3xl md:inset-x-auto md:inset-y-0 md:right-0 md:max-h-none md:w-full md:max-w-md md:rounded-none',
+            side === 'responsive' && 'inset-x-0 bottom-0 max-h-[88svh] rounded-t-3xl md:inset-x-auto md:inset-y-0 md:right-0 md:max-h-none md:w-full md:max-w-md md:rounded-none',
           )}
         >
           <div className="flex items-start justify-between gap-4 border-b border-border px-5 pt-4 pb-3">

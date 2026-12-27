@@ -57,7 +57,7 @@ export function DeliveryArea() {
         <MapPin className="size-4" /> Deliver to
       </label>
       <div className="flex gap-2">
-        <Input id="delivery-area" value={area} onChange={(e) => setArea(e.target.value)} placeholder="Area and city, e.g. Indiranagar, Bengaluru" autoComplete="address-level2" maxLength={120} />
+        <Input id="delivery-area" value={area} onChange={(e) => setArea(e.target.value)} placeholder="e.g. Indiranagar" autoComplete="address-level2" maxLength={120} />
         <Button variant="outline" onClick={locate} disabled={locating} aria-label="Use my current location" className="shrink-0">
           <LocateFixed /> <span className="hidden sm:inline">{locating ? 'Locating…' : 'Use my location'}</span>
         </Button>

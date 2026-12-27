@@ -99,7 +99,7 @@ export function FilterSection({ title, summary, defaultOpen, children }: { title
   return (
     <details className="group border-b border-border py-3 last:border-0" open={defaultOpen}>
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg py-1 [&::-webkit-details-marker]:hidden">
-        <span className="font-semibold">{title}</span>
+        <span className="shrink-0 font-semibold whitespace-nowrap">{title}</span>
         <span className="flex min-w-0 items-center gap-2 text-sm text-muted">
           {summary && <span className="truncate">{summary}</span>}
           <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />

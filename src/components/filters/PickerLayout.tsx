@@ -47,7 +47,7 @@ export function PickerLayout({ title, subtitle, filters, filterCount, filterSumm
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="mx-auto w-full max-w-[90rem] xl:grid xl:grid-cols-[21rem_1fr] xl:gap-8 xl:px-8 xl:pt-8">
+    <div className="w-full max-w-[90rem] xl:grid xl:grid-cols-[21rem_1fr] xl:gap-8 xl:px-8 xl:pt-8">
       {wide && (
         <aside aria-label="Filters" className="sticky top-6 flex max-h-[calc(100dvh-3rem)] flex-col self-start rounded-3xl border border-border bg-surface shadow-card">
           <div className="flex items-center justify-between border-b border-border px-5 py-4">
@@ -63,6 +63,7 @@ export function PickerLayout({ title, subtitle, filters, filterCount, filterSumm
       )}
 
       <div className="min-w-0 px-4 pt-5 md:px-8 md:pt-8 xl:px-0 xl:pt-0">
+        <title>{`${title} · Sparkie`}</title>
         <header className="mb-4">
           <h1 className="text-3xl font-bold md:text-4xl">{title}</h1>
           <p className="mt-1 text-muted">{subtitle}</p>

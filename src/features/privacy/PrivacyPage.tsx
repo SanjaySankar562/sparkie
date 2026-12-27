@@ -16,8 +16,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pt-5 md:px-8 md:pt-8">
+    <div className="w-full max-w-3xl space-y-4 px-4 pt-5 md:px-8 md:pt-8">
       <div>
+        <title>Privacy · Sparkie</title>
         <h1 className="text-3xl font-bold md:text-4xl">Privacy</h1>
         <p className="mt-1 text-sm text-subtle">Last updated {UPDATED}</p>
       </div>

@@ -22,14 +22,15 @@ export default function SearchPage() {
   const meals = useMealSearch(query, hits.length === 0);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 px-4 py-5">
-      <h1 className="font-display text-2xl font-bold tracking-tight">Search</h1>
+    <div className="w-full max-w-2xl space-y-4 px-4 pt-5 md:px-8 md:pt-8">
+      <title>Search · Sparkie</title>
+      <h1 className="text-3xl font-bold md:text-4xl">Search</h1>
       <div className="flex gap-2">
         <Input
           type="search"
           autoFocus
           aria-label={live ? 'Search dishes, films and series' : 'Search dishes'}
-          placeholder={live ? 'A dish, an ingredient, a cuisine or a film' : 'A dish, an ingredient or a cuisine (e.g. paneer, millet, kerala)'}
+          placeholder={live ? 'Dish, ingredient, cuisine or film' : 'Dish, ingredient or cuisine'}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />

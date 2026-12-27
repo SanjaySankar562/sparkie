@@ -21,7 +21,8 @@ export default function YouPage() {
   const shoppingCount = useStore((s) => s.shopping.filter((i) => !i.checked).length);
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pt-5 md:px-8 md:pt-8">
+    <div className="w-full max-w-4xl px-4 pt-5 md:px-8 md:pt-8">
+      <title>You · Sparkie</title>
       <h1 className="text-3xl font-bold md:text-4xl">You</h1>
       <p className="mt-1 text-muted">Favourites, lists, history and preferences — saved on this device.</p>
       <Tabs.Root value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true, preventScrollReset: true })} className="mt-5">

@@ -95,7 +95,7 @@ export function WatchResult({ title, onSpinAgain, spinning }: { title: WatchTitl
             </div>
             {title.rating && (
               <p className="flex items-center gap-1.5 text-sm">
-                <Star className="size-4 fill-current text-amber-500" aria-hidden />
+                <Star className="size-4 fill-current text-warning" aria-hidden />
                 <span className="font-semibold">{title.rating.value.toFixed(1)}</span>
                 <span className="text-muted">
                   / 10 · TMDB user score ({title.rating.count.toLocaleString('en-IN')} votes)

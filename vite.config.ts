@@ -1,11 +1,22 @@
 /// <reference types="vitest/config" />
 import { fileURLToPath, URL } from 'node:url';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const DAY = 60 * 60 * 24;
+
+/** Preloads the two Latin font files, so text doesn't re-flow when they arrive (the page would jump). */
+function preloadFonts(): Plugin {
+  return {
+    name: 'sparkie-preload-fonts',
+    transformIndexHtml(html, ctx) {
+      const fonts = Object.keys(ctx.bundle ?? {}).filter((f) => /\/(inter|bricolage-grotesque)-latin-wght-normal-[\w-]+\.woff2$/.test(f));
+      return { html, tags: fonts.map((f) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${f}`, crossorigin: '' }, injectTo: 'head' as const })) };
+    },
+  };
+}
 // In development the API server runs separately (npm run dev starts both).
 const API = `http://localhost:${process.env.API_PORT || 8787}`;
 
@@ -16,6 +27,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      preloadFonts(),
       VitePWA({
         registerType: 'prompt',
         injectRegister: false,
@@ -51,7 +63,7 @@ export default defineConfig(({ mode }) => {
           // Not worth downloading up front: font subsets for scripts the interface doesn't use (the
           // browser still fetches them if a movie title needs one), and the accounts library when
           // accounts aren't set up.
-          globIgnores: ['**/*-cyrillic*.woff2', '**/*-greek*.woff2', '**/*-vietnamese*.woff2', ...(cloudSync ? [] : ['**/supabase-*.js'])],
+          globIgnores: ['**/og-image.png', '**/*-cyrillic*.woff2', '**/*-greek*.woff2', '**/*-vietnamese*.woff2', ...(cloudSync ? [] : ['**/supabase-*.js'])],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//],
           runtimeCaching: [

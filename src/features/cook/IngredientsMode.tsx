@@ -19,6 +19,7 @@ export function PantryEditor({ autoFocus = false }: { autoFocus?: boolean }) {
   const removeFromPantry = useStore((s) => s.removeFromPantry);
   const setPantry = useStore((s) => s.setPantry);
   const [text, setText] = useState('');
+  const [confirmClear, setConfirmClear] = useState(false);
   const listId = useId();
 
   const add = (value: string) => {
@@ -56,7 +57,7 @@ export function PantryEditor({ autoFocus = false }: { autoFocus?: boolean }) {
           suggestions={SUGGESTIONS}
           // Picking a suggestion adds it (and anything typed before it) straight away.
           onPick={(name) => add([...text.split(',').slice(0, -1), name].join(','))}
-          placeholder="Add ingredients, e.g. paneer, tomato"
+          placeholder="e.g. paneer"
         />
         <Button type="submit" variant="secondary" aria-label="Add ingredient">
           <Plus /> Add
@@ -68,16 +69,34 @@ export function PantryEditor({ autoFocus = false }: { autoFocus?: boolean }) {
             <p className="text-sm font-semibold">
               In your kitchen <span className="text-muted">({pantry.length})</span>
             </p>
-            <Button variant="link" size="sm" onClick={() => setPantry([])}>
-              Clear all
-            </Button>
+            {confirmClear ? (
+              <span className="flex gap-2">
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={() => {
+                    setPantry([]);
+                    setConfirmClear(false);
+                  }}
+                >
+                  Yes, clear all {pantry.length}
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => setConfirmClear(false)}>
+                  Cancel
+                </Button>
+              </span>
+            ) : (
+              <Button variant="link" size="sm" onClick={() => setConfirmClear(true)}>
+                Clear all
+              </Button>
+            )}
           </div>
           <ul className="flex flex-wrap gap-1.5">
             {pantry.map((id) => (
               <li key={id}>
                 <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft py-1 pr-1 pl-3 text-sm text-accent-soft-fg">
                   {ingredientInfo(id)?.name ?? id}
-                  <button type="button" onClick={() => removeFromPantry(id)} className="grid size-5 place-items-center rounded-full hover:bg-black/10" aria-label={`Remove ${ingredientInfo(id)?.name ?? id}`}>
+                  <button type="button" onClick={() => removeFromPantry(id)} className="grid size-5 place-items-center rounded-full hover:bg-fg/10" aria-label={`Remove ${ingredientInfo(id)?.name ?? id}`}>
                     <X className="size-3" />
                   </button>
                 </span>

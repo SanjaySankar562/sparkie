@@ -13,16 +13,16 @@
   --surface-3: #e9e4d8;
   --fg: #1c1917;
   --fg-muted: #6b645b;
-  --fg-subtle: #9a9187;
+  --fg-subtle: #746d64; /* readable (4.5:1) on every surface */
   --border: #e6e0d4;
   --ring: #1c1917;
-  --success: #15803d;
-  --warning: #b45309;
-  --danger: #dc2626;
+  --success: #166534;
+  --warning: #92400e;
+  --danger: #b91c1c;
 
   /* Accent (overridden per section via data-accent) */
-  --accent: #ea580c;
-  --accent-strong: #c2410c;
+  --accent: #c2410c;
+  --accent-strong: #9a3412;
   --accent-fg: #ffffff;
   --accent-soft: #ffedd5;
   --accent-soft-fg: #9a3412;
@@ -39,7 +39,7 @@
   --surface-3: #2d2924;
   --fg: #f5f2ec;
   --fg-muted: #b3aba0;
-  --fg-subtle: #7d756b;
+  --fg-subtle: #8d857b;
   --border: #2f2a25;
   --ring: #f5f2ec;
   --success: #4ade80;
@@ -56,8 +56,8 @@
 }
 
 [data-accent='order'] {
-  --accent: #e11d48;
-  --accent-strong: #be123c;
+  --accent: #be123c;
+  --accent-strong: #9f1239;
   --accent-soft: #ffe4e6;
   --accent-soft-fg: #9f1239;
 }
@@ -138,7 +138,13 @@
   }
   body {
     @apply bg-bg text-fg font-sans antialiased;
-    min-height: 100dvh;
+    /* svh, not dvh: the page keeps its height while the phone's address bar slides away */
+    min-height: 100svh;
+    overflow-x: clip; /* nothing scrolls sideways; clip (not hidden) keeps sticky headers working */
+    hanging-punctuation: first last; /* opening quotes hang outside the text edge (Safari) */
+  }
+  code, kbd, samp, pre {
+    font-variant-numeric: slashed-zero;
   }
   h1, h2, h3 {
     @apply font-display tracking-tight;
@@ -152,6 +158,14 @@
     background: var(--accent-soft);
     color: var(--accent-soft-fg);
   }
+}
+
+/* A coloured element's shadow takes its colour. */
+@utility shadow-accent {
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--accent) 30%, transparent), 0 4px 14px -2px color-mix(in oklab, var(--accent) 40%, transparent);
+}
+@utility shadow-accent-lg {
+  box-shadow: 0 8px 32px -4px color-mix(in oklab, var(--accent) 50%, transparent);
 }
 
 @layer utilities {

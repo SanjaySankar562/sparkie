@@ -16,6 +16,7 @@ Mobile-first PWA that picks what to cook, order or watch. README.md has features
 - Keys stay on the server. Never present sample data as live (the built-in movie list, typical order prices).
 - `useEffect` bodies need braces: newer Chrome returns a Promise from `scrollIntoView`, and an arrow that returns it crashes React ("destroy is not a function").
 - Every external integration is optional and must fail with a clear "not configured" state.
+- UI rules (2026-12-27): every text colour passes 4.5:1 on every surface (light Cook accent is `#c2410c`, Order `#be123c`; checked with a contrast script, not by eye). Coloured buttons use `shadow-accent`/`shadow-accent-lg` (`index.css`), so a shadow takes its element's colour. Pages share one left edge (no `mx-auto` on page containers) with `px-4 md:px-8`. Each page sets its own `<title>` (React 19 hoists it). Heights use `svh`, not `dvh`, so nothing jumps when the phone's address bar slides. The link-preview image is `public/og-image.png`, its URL in `index.html` is absolute: change it if the site moves.
 - Text boxes and selects use 16px text on phones (`text-base sm:text-sm`): iPhones zoom the page into smaller ones.
 - `.claude/skills/` holds five of Vercel's agent skills (web-design-guidelines, react-best-practices, composition-patterns, react-view-transitions, writing-guidelines), copied 2026-12-27; see its README. Their Next.js and Vercel-docs rules don't apply here, and Sparkie keeps sentence case where web-design-guidelines asks for Title Case.
 

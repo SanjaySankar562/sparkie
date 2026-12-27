@@ -20,8 +20,8 @@ export interface DeliveryPlatform {
 }
 
 export const DELIVERY_PLATFORMS: DeliveryPlatform[] = [
-  { id: 'swiggy', name: 'Swiggy', className: 'bg-[#fc8019] text-white hover:bg-[#e8730f]' },
-  { id: 'zomato', name: 'Zomato', className: 'bg-[#e23744] text-white hover:bg-[#c92f3b]' },
+  { id: 'swiggy', name: 'Swiggy', className: 'bg-[#fc8019] text-[#1c1917] hover:bg-[#e8730f]' },
+  { id: 'zomato', name: 'Zomato', className: 'bg-[#c92f3b] text-white hover:brightness-95' },
   { id: 'google-maps', name: 'Google Maps', className: 'bg-surface-2 text-fg hover:bg-surface-3 border border-border' },
 ];
 

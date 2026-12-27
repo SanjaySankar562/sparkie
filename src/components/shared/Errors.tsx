@@ -39,7 +39,8 @@ export function RouteError() {
   // Online, a page's code fails to load only when this tab predates an update.
   const updated = chunk && navigator.onLine;
   return (
-    <div className="mx-auto max-w-lg p-6 pt-16">
+    <div className="mx-auto max-w-lg px-4 pt-16 pb-6 md:px-8">
+      <title>{`${notFound ? 'Page not found' : updated ? 'Sparkie was updated' : 'Something went wrong'} · Sparkie`}</title>
       <EmptyState
         emoji={notFound ? '🧭' : updated ? '✨' : chunk ? '📡' : '🫠'}
         title={notFound ? 'Page not found' : updated ? 'Sparkie was updated' : chunk ? 'This page isn’t available offline yet' : 'Something went wrong'}
@@ -66,7 +67,8 @@ export function RouteError() {
 
 export function NotFoundPage() {
   return (
-    <div className="mx-auto max-w-lg p-6 pt-16">
+    <div className="mx-auto max-w-lg px-4 pt-16 pb-6 md:px-8">
+      <title>Page not found · Sparkie</title>
       <EmptyState
         emoji="🧭"
         title="Page not found"

@@ -8,12 +8,12 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-accent text-accent-fg shadow-card hover:bg-accent-strong',
+        primary: 'bg-accent text-accent-fg shadow-accent hover:bg-accent-strong',
         secondary: 'bg-surface-2 text-fg hover:bg-surface-3',
         outline: 'border border-border bg-surface text-fg hover:bg-surface-2',
         ghost: 'text-fg hover:bg-surface-2',
         soft: 'bg-accent-soft text-accent-soft-fg hover:brightness-95',
-        danger: 'bg-danger text-white hover:brightness-110',
+        danger: 'bg-danger text-bg hover:brightness-110',
         link: 'h-auto px-0 text-accent underline-offset-4 hover:underline',
       },
       size: {

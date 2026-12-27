@@ -27,7 +27,8 @@ export function DishImage({ name, emoji, wiki, className, credit = true }: DishI
   const showPhoto = image && !failed;
   return (
     <figure className={cn('relative isolate overflow-hidden bg-accent-soft', className)}>
-      <div className="absolute inset-0 grid place-items-center" aria-hidden={showPhoto && loaded ? true : undefined}>
+      {/* The emoji fades out while the photo fades in, so the two cross-fade instead of stacking. */}
+      <div className={cn('absolute inset-0 grid place-items-center transition-opacity duration-500', showPhoto && loaded && 'opacity-0')} aria-hidden={showPhoto && loaded ? true : undefined}>
         <span className="text-[clamp(2.5rem,30cqw,5rem)] drop-shadow-sm" role="img" aria-label={showPhoto && loaded ? undefined : name}>
           {emoji}
         </span>
@@ -45,7 +46,7 @@ export function DishImage({ name, emoji, wiki, className, credit = true }: DishI
         />
       )}
       {credit && showPhoto && loaded && (
-        <figcaption className="absolute right-1.5 bottom-1.5 rounded-full bg-black/55 px-2 py-0.5 text-[10px] text-white/90 backdrop-blur-sm">
+        <figcaption className="absolute right-1.5 bottom-1.5 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-medium text-white/90 backdrop-blur-sm">
           <a href={image.filePage} target="_blank" rel="noreferrer" className="hover:underline">
             Photo: Wikipedia
           </a>

@@ -52,7 +52,7 @@ export function ShoppingTab() {
                     onClick={() => toggle(i.id)}
                     aria-pressed={i.checked}
                     aria-label={i.checked ? `Uncheck ${i.name}` : `Check off ${i.name}`}
-                    className={cn('grid size-6 shrink-0 place-items-center rounded-full border-2', i.checked ? 'border-success bg-success text-white' : 'border-border hover:border-fg')}
+                    className={cn('grid size-6 shrink-0 place-items-center rounded-full border-2', i.checked ? 'border-success bg-success text-bg' : 'border-border hover:border-fg')}
                   >
                     {i.checked && <Check className="size-3.5" strokeWidth={3} />}
                   </button>

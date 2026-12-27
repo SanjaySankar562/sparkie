@@ -72,7 +72,7 @@ export function IngredientList({ ingredients }: { ingredients: CombinedIngredien
                       onClick={() => (have ? removeFromPantry(i.id) : addToPantry([i.id]))}
                       aria-pressed={have}
                       aria-label={have ? `${i.name}: you have this. Mark as missing` : `${i.name}: missing. Mark as in your kitchen`}
-                      className={cn('grid size-6 shrink-0 place-items-center rounded-full border-2 transition-colors', have ? 'border-success bg-success text-white' : 'border-border hover:border-fg')}
+                      className={cn('grid size-6 shrink-0 place-items-center rounded-full border-2 transition-colors', have ? 'border-success bg-success text-bg' : 'border-border hover:border-fg')}
                     >
                       {have && <Check className="size-3.5" strokeWidth={3} />}
                     </button>

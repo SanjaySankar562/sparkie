@@ -40,7 +40,7 @@ function RemovableChips({ items, label, onRemove }: { items: string[]; label: (v
         <li key={v}>
           <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 py-1 pr-1 pl-3 text-sm">
             {label(v)}
-            <button type="button" onClick={() => onRemove(v)} className="grid size-5 place-items-center rounded-full hover:bg-black/10" aria-label={`Stop excluding ${label(v)}`}>
+            <button type="button" onClick={() => onRemove(v)} className="grid size-5 place-items-center rounded-full hover:bg-fg/10" aria-label={`Stop excluding ${label(v)}`}>
               <X className="size-3" />
             </button>
           </span>

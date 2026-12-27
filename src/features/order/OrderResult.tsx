@@ -226,7 +226,7 @@ function Restaurants({ item, area, coords }: { item: OrderItem; area: string; co
                     <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs">
                       {r.rating !== undefined && (
                         <span className="inline-flex items-center gap-0.5 font-medium">
-                          <Star className="size-3 fill-current text-amber-500" aria-hidden /> {r.rating.toFixed(1)}
+                          <Star className="size-3 fill-current text-warning" aria-hidden /> {r.rating.toFixed(1)}
                           <span className="font-normal text-muted">({r.ratingCount?.toLocaleString('en-IN') ?? 0} Google reviews)</span>
                         </span>
                       )}

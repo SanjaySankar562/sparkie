@@ -38,14 +38,16 @@ export default function MealDbPage() {
 
   if (state.status === 'loading') {
     return (
-      <div className="mx-auto max-w-lg p-6 pt-16">
+      <div className="mx-auto max-w-lg px-4 pt-16 pb-6 md:px-8">
+        <title>Recipe · Sparkie</title>
         <Spinner label="Loading the recipe" />
       </div>
     );
   }
   if (state.status === 'error') {
     return (
-      <div className="mx-auto max-w-lg p-6 pt-16">
+      <div className="mx-auto max-w-lg px-4 pt-16 pb-6 md:px-8">
+        <title>Recipe · Sparkie</title>
         <EmptyState
           emoji="📖"
           title={state.missing ? 'Recipe not found' : 'Couldn’t load this recipe'}
@@ -67,7 +69,7 @@ export default function MealDbPage() {
 
   const { meal } = state;
   return (
-    <article className="mx-auto w-full max-w-6xl px-4 pt-4 md:px-8 md:pt-8">
+    <article className="w-full max-w-6xl px-4 pt-5 md:px-8 md:pt-8">
       {back}
       <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
         {meal.photo ? (
@@ -79,6 +81,7 @@ export default function MealDbPage() {
         )}
         <div className="space-y-4">
           <p className="text-xs font-semibold tracking-wide text-accent uppercase">{[meal.area, meal.category].filter(Boolean).join(' · ')}</p>
+          <title>{`${meal.name} · Sparkie`}</title>
           <h1 className="text-3xl font-bold md:text-4xl">{meal.name}</h1>
           <p className="text-sm text-muted">
             Recipe and photo from{' '}

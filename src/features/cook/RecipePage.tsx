@@ -20,7 +20,8 @@ export default function RecipePage() {
   const recipe = getRecipe(id);
   if (!recipe || recipe.kind === 'side') {
     return (
-      <div className="mx-auto max-w-lg p-6 pt-16">
+      <div className="mx-auto max-w-lg px-4 pt-16 pb-6 md:px-8">
+        <title>Recipe not found · Sparkie</title>
         <EmptyState
           emoji="📖"
           title="Recipe not found"
@@ -69,7 +70,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
   const sideOptions = [...suggestions.map((s) => s.recipe), ...sides.filter((s) => !suggestions.some((x) => x.recipe.id === s.id))];
 
   return (
-    <article className="mx-auto w-full max-w-6xl px-4 pt-4 md:px-8 md:pt-8">
+    <article className="w-full max-w-6xl px-4 pt-5 md:px-8 md:pt-8">
       <Button variant="ghost" size="sm" className="-ml-2 mb-3" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/cook'))}>
         <ArrowLeft /> Back
       </Button>
@@ -78,6 +79,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
         <DishImage name={recipe.name} emoji={recipe.emoji} wiki={recipe.wiki} className="aspect-[4/3] w-full rounded-3xl [container-type:inline-size]" />
         <div className="space-y-4">
           <p className="text-xs font-semibold tracking-wide text-accent uppercase">{cuisineLabel(recipe.cuisine)}</p>
+          <title>{`${recipe.name} · Sparkie`}</title>
           <h1 className="text-3xl font-bold md:text-4xl">{recipe.name}</h1>
           <p className="text-muted">{recipe.description}</p>
           <div className="flex flex-wrap gap-1.5">
