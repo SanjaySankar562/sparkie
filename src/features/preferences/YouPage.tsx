@@ -38,7 +38,7 @@ export default function YouPage() {
           ))}
         </Tabs.List>
         {TABS.map(({ id, Component }) => (
-          <Tabs.Content key={id} value={id} className="outline-none">
+          <Tabs.Content key={id} value={id} className="rounded-2xl focus-visible:-outline-offset-2">
             <ErrorBoundary label={id}>
               <Component />
             </ErrorBoundary>

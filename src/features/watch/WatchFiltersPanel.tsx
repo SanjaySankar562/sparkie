@@ -59,7 +59,7 @@ function SelectField({ id, label, value, options, onChange, placeholder }: { id:
         id={id}
         value={value ?? ''}
         onChange={(e) => onChange(e.target.value || null)}
-        className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-base text-fg outline-none sm:text-sm focus-visible:ring-2 focus-visible:ring-ring"
       >
         <option value="">{placeholder}</option>
         {options.map((o) => (

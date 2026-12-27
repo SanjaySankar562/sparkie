@@ -29,7 +29,8 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
   <input
     ref={ref}
     className={cn(
-      'h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-fg placeholder:text-subtle focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50',
+      // 16px on phones: iPhones zoom the page into any smaller text box.
+      'h-11 w-full rounded-xl border border-border bg-surface px-3 text-base text-fg sm:text-sm placeholder:text-subtle focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50',
       className,
     )}
     {...props}

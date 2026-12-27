@@ -16,6 +16,8 @@ Mobile-first PWA that picks what to cook, order or watch. README.md has features
 - Keys stay on the server. Never present sample data as live (the built-in movie list, typical order prices).
 - `useEffect` bodies need braces: newer Chrome returns a Promise from `scrollIntoView`, and an arrow that returns it crashes React ("destroy is not a function").
 - Every external integration is optional and must fail with a clear "not configured" state.
+- Text boxes and selects use 16px text on phones (`text-base sm:text-sm`): iPhones zoom the page into smaller ones.
+- `.claude/skills/` holds five of Vercel's agent skills (web-design-guidelines, react-best-practices, composition-patterns, react-view-transitions, writing-guidelines), copied 2026-12-27; see its README. Their Next.js and Vercel-docs rules don't apply here, and Sparkie keeps sentence case where web-design-guidelines asks for Title Case.
 
 ## State (2026-12-12)
 

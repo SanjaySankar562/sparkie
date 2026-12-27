@@ -134,6 +134,7 @@
   html {
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
+    touch-action: manipulation; /* no double-tap zoom delay on taps */
   }
   body {
     @apply bg-bg text-fg font-sans antialiased;
@@ -141,6 +142,7 @@
   }
   h1, h2, h3 {
     @apply font-display tracking-tight;
+    text-wrap: balance;
   }
   :focus-visible {
     outline: 2px solid var(--ring);

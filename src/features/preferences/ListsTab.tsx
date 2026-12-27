@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { Check, Copy, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -105,6 +106,7 @@ const timeFormat = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '
 export function HistoryTab() {
   const history = useStore((s) => s.history);
   const clearHistory = useStore((s) => s.clearHistory);
+  const [confirmClear, setConfirmClear] = useState(false);
   if (history.length === 0) {
     return (
       <EmptyState emoji="🕰️" title="No picks yet">
@@ -148,9 +150,27 @@ export function HistoryTab() {
           </ul>
         </section>
       ))}
-      <Button variant="ghost" size="sm" onClick={clearHistory}>
-        <Trash2 /> Clear history
-      </Button>
+      {confirmClear ? (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="danger"
+            size="sm"
+            onClick={() => {
+              clearHistory();
+              setConfirmClear(false);
+            }}
+          >
+            <Trash2 /> Yes, clear all {history.length}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setConfirmClear(false)}>
+            Cancel
+          </Button>
+        </div>
+      ) : (
+        <Button variant="ghost" size="sm" onClick={() => setConfirmClear(true)}>
+          <Trash2 /> Clear history
+        </Button>
+      )}
     </div>
   );
 }
