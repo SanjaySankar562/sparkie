@@ -65,7 +65,7 @@ export default function CookPage() {
   const pool = useMemo(() => filterRecipes(PICKABLE_RECIPES, filters, exclusions), [filters, exclusions]);
   const matches = useMemo(() => rankByInventory(pool, new Set(pantry)), [pool, pantry]);
   const wheelPool = useMemo(() => (mode === 'wheel' ? pool : matches.slice(0, 12).map((m) => m.recipe)), [mode, pool, matches]);
-  // TheMealDB's dishes join the wheel for a cuisine it also has, when cuisine is the only filter on.
+  // TheMealDB's dishes join the wheel for a cuisine it also has, when no filter but cuisine and kind of food is on.
   const mealCuisines = useMemo(() => (mode === 'wheel' ? mealDbCuisinesFor(filters) : []), [mode, filters]);
   const mealDb = useMealDbDishes(mealCuisines);
   const mealDishes = useMemo(() => (mode === 'wheel' && mealDb.status === 'done' ? mealDb.dishes : []), [mode, mealDb]);

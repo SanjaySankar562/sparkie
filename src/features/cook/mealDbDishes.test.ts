@@ -21,8 +21,12 @@ describe('mealDbCuisinesFor', () => {
   it('adds nothing when any other filter is on, since those dishes can’t be checked against it', () => {
     expect(mealDbCuisinesFor({ ...withCuisines('italian'), diet: 'vegetarian' })).toEqual([]);
     expect(mealDbCuisinesFor({ ...withCuisines('italian'), glutenFree: true })).toEqual([]);
-    expect(mealDbCuisinesFor({ ...withCuisines('italian'), categories: ['desserts'] })).toEqual([]);
+    expect(mealDbCuisinesFor({ ...withCuisines('italian'), snackTypes: ['fried'] })).toEqual([]);
     expect(mealDbCuisinesFor({ ...withCuisines('italian'), people: 4 })).toHaveLength(1); // a serving count isn't a filter
+  });
+
+  it('still adds them with a kind of food picked, such as the time of day’s snacks', () => {
+    expect(mealDbCuisinesFor({ ...withCuisines('italian'), categories: ['snacks'] })).toHaveLength(1);
   });
 });
 

@@ -14,11 +14,12 @@ export const mealIdOf = (itemId: string) => (itemId.startsWith('mealdb-') ? item
 
 /**
  * The TheMealDB cuisines to add for these filters: the cuisines picked by the same name (Italian,
- * Thai…), and only when no other filter is on, because TheMealDB dishes carry no diet, allergens,
- * time or kind of dish to check them against.
+ * Thai…), and only when no filter but cuisine and kind of food (breakfast, snacks…) is on, because
+ * TheMealDB dishes carry no diet, allergens or time to check. The kind of food is left unchecked, so
+ * the time of day's pre-pick doesn't hide them.
  */
 export function mealDbCuisinesFor(f: CookFilters): WorldCuisine[] {
-  if (f.cuisines.length === 0 || countActiveCookFilters(f) !== f.cuisines.length) return [];
+  if (f.cuisines.length === 0 || countActiveCookFilters(f) !== f.cuisines.length + f.categories.length) return [];
   const labels = new Set<string>(f.cuisines.map((id) => CUISINES.find((c) => c.id === id)?.label ?? ''));
   return WORLD_CUISINES.filter((w) => labels.has(w.label));
 }
