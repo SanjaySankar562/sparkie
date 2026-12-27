@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState, SectionTitle } from '@/components/ui/primitives';
 import { PantryEditor } from '@/features/cook/IngredientsMode';
 import { cn } from '@/utils/cn';
-import { mealIdOf } from '@/features/cook/WorldMode';
+import { mealIdOf } from '@/features/cook/mealDbDishes';
 import { HoldButton } from '@/components/ui/hold-button';
 
 export function ShoppingTab() {

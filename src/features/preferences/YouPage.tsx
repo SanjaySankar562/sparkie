@@ -42,7 +42,7 @@ export default function YouPage() {
               </span>
             </Tabs.Trigger>
           ))}
-          <GlidePill container={list} selector="[data-state=active] > [data-glide]" activeKey={tab} className="bottom-0 h-0.5 rounded-full bg-accent" />
+          <GlidePill stretch container={list} selector="[data-state=active] > [data-glide]" activeKey={tab} className="bottom-0 h-0.5 rounded-full bg-accent" />
         </Tabs.List>
         {TABS.map(({ id, Component }) => (
           <Tabs.Content key={id} value={id} className="rounded-2xl focus-visible:-outline-offset-2">

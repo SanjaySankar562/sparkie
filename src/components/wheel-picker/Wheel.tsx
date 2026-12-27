@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { animate, useMotionValueEvent, type MotionValue } from 'motion/react';
+import { useRef, useState, type ReactNode } from 'react';
+import { animate, motion, useMotionValueEvent, useTransform, type MotionValue } from 'motion/react';
 import { cn } from '@/utils/cn';
 import { segmentAtCenter } from '@/utils/picker';
 import type { WheelItem } from './useWheelPicker';
@@ -27,6 +27,24 @@ interface WheelProps {
   className?: string;
 }
 
+/** Where a row sits on the drum and how faded it is, for its distance from the centre (in rows). */
+const rowTransform = (offset: number) => {
+  const rad = (offset * STEP * Math.PI) / 180;
+  return `translate3d(0, ${RADIUS * Math.sin(rad)}px, ${RADIUS * (Math.cos(rad) - 1)}px) rotateX(${-offset * STEP}deg)`;
+};
+const rowOpacity = (offset: number) => Math.max(0, Math.cos((offset * STEP * Math.PI) / 180) * (1 - 0.45 * Math.min(1, Math.abs(offset))));
+
+/** One row. It follows the drum straight from the motion value, so a spin doesn't re-render React every frame. */
+function DrumRow({ row, position, className, children }: { row: number; position: MotionValue<number>; className: string; children: ReactNode }) {
+  const transform = useTransform(position, (p) => rowTransform(row - p));
+  const opacity = useTransform(position, (p) => rowOpacity(row - p));
+  return (
+    <motion.div className={className} style={{ height: ROW, marginTop: -ROW / 2, transform, opacity }}>
+      {children}
+    </motion.div>
+  );
+}
+
 /**
  * A vertical drum, like a phone's time picker: the options roll past a highlighted centre row,
  * slow down and stop on the winner. Dragging it up or down also spins it. The page's own
@@ -34,8 +52,9 @@ interface WheelProps {
  */
 export function Wheel({ segments, position, spinning, winnerId, onSpin, label, announcement, disabled, className }: WheelProps) {
   const count = segments.length;
-  const [pos, setPos] = useState(() => position.get());
-  useMotionValueEvent(position, 'change', setPos);
+  // React only hears when a new row reaches the centre (about 64 times a spin); the rows move on their own.
+  const [center, setCenter] = useState(() => Math.round(position.get()));
+  useMotionValueEvent(position, 'change', (v) => setCenter(Math.round(v)));
   const drag = useRef<{ startY: number; startPos: number; moved: number; lastY: number; dir: 1 | -1 } | null>(null);
   const interactive = !spinning && !disabled && count > 0;
 
@@ -65,8 +84,7 @@ export function Wheel({ segments, position, spinning, winnerId, onSpin, label, a
     else animate(position, Math.round(position.get()), { duration: 0.2, ease: 'easeOut' }); // settle on a row
   };
 
-  const center = Math.round(pos);
-  const landed = !spinning && count > 0 && winnerId === segments[segmentAtCenter(pos, count)]!.id;
+  const landed = !spinning && count > 0 && winnerId === segments[segmentAtCenter(center, count)]!.id;
 
   return (
     <div className={cn('relative mx-auto w-full max-w-[26rem]', className)}>
@@ -98,28 +116,21 @@ export function Wheel({ segments, position, spinning, winnerId, onSpin, label, a
           ) : (
             Array.from({ length: SLOTS * 2 + 1 }, (_, i) => {
               const row = center - SLOTS + i;
-              const angle = (row - pos) * STEP; // 0 at the centre, ±90 at the drum's top and bottom edges
-              if (Math.abs(angle) >= 90) return null;
-              const rad = (angle * Math.PI) / 180;
               const item = segments[((row % count) + count) % count]!;
               const isCenter = row === center;
               return (
-                <div
+                <DrumRow
                   key={row}
+                  row={row}
+                  position={position}
                   className={cn(
                     'absolute inset-x-6 top-1/2 flex items-center justify-center gap-2 font-display text-lg font-semibold md:text-xl',
                     isCenter && landed ? 'text-accent-soft-fg' : 'text-fg',
                   )}
-                  style={{
-                    height: ROW,
-                    marginTop: -ROW / 2,
-                    transform: `translate3d(0, ${RADIUS * Math.sin(rad)}px, ${RADIUS * (Math.cos(rad) - 1)}px) rotateX(${-angle}deg)`,
-                    opacity: Math.cos(rad) * (1 - 0.45 * Math.min(1, Math.abs(row - pos))),
-                  }}
                 >
                   {item.emoji && <span>{item.emoji}</span>}
                   <span className="truncate">{item.label}</span>
-                </div>
+                </DrumRow>
               );
             })
           )}
